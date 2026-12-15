@@ -1,0 +1,22 @@
+/* Il tema di Angular Material (colori azure/blue) arriva dal file
+   prebuilt-themes/azure-blue.css indicato in angular.json */
+
+html {
+  height: 100%;
+}
+
+body {
+  /* tema chiaro; "dark" per il tema scuro */
+  color-scheme: light;
+
+  /* colori e font presi dalle variabili del tema Material;
+     il valore dopo la virgola si usa se la variabile manca */
+  background-color: var(--mat-sys-surface, #ffffff);
+  color: var(--mat-sys-on-surface, #1a1b1f);
+  font: var(--mat-sys-body-medium, 400 14px / 20px Roboto, "Helvetica Neue", sans-serif);
+
+  margin: 0;
+  height: 100%;
+}
+
+/* Qui puoi aggiungere gli stili globali dell'applicazione */
