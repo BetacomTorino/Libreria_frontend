@@ -1,1 +1,25 @@
-<p>footer works!</p>
+<footer class="site-footer">
+  <div class="in">
+    <b>
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="31" fill="var(--act)" />
+        <path
+          d="M32 21c-5-4-12-5-19-4v27c7-1 14 0 19 4 5-4 12-5 19-4V17c-7-1-14 0-19 4z"
+          fill="#fffaf0"
+        />
+        <path
+          d="M32 21v27M18 25c4 0 7 1 10 2M18 32c4 0 7 1 10 2M46 25c-4 0-7 1-10 2M46 32c-4 0-7 1-10 2"
+          fill="none"
+          stroke="#3a1c0e"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      Libreria Ocra
+    </b>
+    <a [routerLink]="['/']" fragment="home">Scaffali</a>
+    <a routerLink="/books">Catalogo</a>
+    <a [routerLink]="['/']" fragment="incontri">Incontri</a>
+    <a [routerLink]="['/']" fragment="visita">Orari</a>
+  </div>
+</footer>

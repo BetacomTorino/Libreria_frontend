@@ -1,0 +1,74 @@
+<section
+  #salaHost
+  class="sala"
+  tabindex="0"
+  aria-label="Sala 3D con cinque scaffali. Frecce sinistra e destra per camminare."
+  (keydown)="onHostKeydown($event)"
+>
+  @if (unavailable()) {
+    <p class="wait">
+      La sala 3D non è disponibile su questo browser. Scegli il genere qui sotto.
+    </p>
+  } @else if (loading()) {
+    <p class="wait">Accendo le luci della sala…</p>
+  }
+
+  @if (tooltip(); as tip) {
+    <div
+      #tipEl
+      class="tip"
+      [style.transform]="'translate(' + tip.x + 'px, ' + tip.y + 'px)'"
+    >
+      <b>{{ tip.title }}</b>
+      {{ tip.subtitle }}
+    </div>
+  }
+
+  @if (!unavailable()) {
+    <button
+      type="button"
+      class="walk prev"
+      [attr.aria-label]="'Vai allo scaffale ' + prevShelfName()"
+      (click)="walkStep(-1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 4 7 12l8 8" />
+      </svg>
+      <span>{{ prevShelfName() }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="walk next"
+      [attr.aria-label]="'Vai allo scaffale ' + nextShelfName()"
+      (click)="walkStep(1)"
+    >
+      <span>{{ nextShelfName() }}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m9 4 8 8-8 8" />
+      </svg>
+    </button>
+  }
+
+  <div #hudEl class="hud">
+    <div class="pan">
+      <div class="shelf-tabs" role="group" aria-label="Generi di questo scaffale">
+        @for (genre of bookService.selectedShelf().genres; track genre.index) {
+          <button
+            type="button"
+            [attr.aria-pressed]="genre.index === bookService.selectedGenreIndex()"
+            (click)="bookService.selectGenre(genre.index)"
+          >
+            {{ genre.name }}
+          </button>
+        }
+      </div>
+      <button type="button" class="btn go-btn" (click)="scrollToBooks.emit()">
+        Vedi i libri
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v15M5 12l7 7 7-7" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>

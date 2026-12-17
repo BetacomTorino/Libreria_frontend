@@ -1,29 +1,260 @@
-<section class="benvenuto">
-    <h1>La tua libreria online</h1>
-    <p>Compra o noleggia libri cartacei, ebokk e audiolibri</p>
-    <div class="azioni">
-        <a mat-flat-button routerLink="/books">Sfoglia il catalogo</a>
-        <a mat-stroked-button routerLink="/register">Registrati</a>
+<!-- 1. Hero con scelta scaffali e sala 3D interattiva -->
+<div id="home" class="home-hero-band">
+  <div class="hero">
+    <div>
+      <h1>Scegli uno scaffale, la sala ti ci porta</h1>
+      <p>
+        Oppure trascina la scena per camminare, e clicca un ripiano per vedere i libri di quel
+        genere.
+      </p>
+      <div class="cases" role="group" aria-label="Scaffali">
+        @for (shelf of bookService.shelves; track shelf.index) {
+          <button
+            type="button"
+            [attr.aria-current]="bookService.selectedShelf().index === shelf.index"
+            (click)="bookService.selectShelf(shelf.index, true, false)"
+          >
+            {{ shelf.name }}
+          </button>
+        }
+      </div>
     </div>
 
+    <app-sala-3d (scrollToBooks)="scrollToSection('libri')" />
+  </div>
+</div>
+
+<!-- 2. Carosello dei libri del genere attivo -->
+<section id="libri" class="band">
+  <div class="in libri-in">
+    <h2 class="section-head" aria-live="polite">{{ bookService.selectedGenre().name }}</h2>
+    <p class="lead">{{ bookService.selectedGenre().lead }}</p>
+
+    <div class="pickrow">
+      <div class="chips" role="group" aria-label="Generi di questo scaffale">
+        @for (genre of bookService.selectedShelf().genres; track genre.index) {
+          <button
+            type="button"
+            [attr.aria-pressed]="genre.index === bookService.selectedGenreIndex()"
+            (click)="bookService.selectGenre(genre.index)"
+          >
+            {{ genre.name }}
+          </button>
+        }
+      </div>
+
+      <label class="pick-label">
+        Tutti i generi
+        <select
+          class="pick-select"
+          [value]="bookService.selectedGenreIndex()"
+          (change)="onGenreSelectChange($event)"
+        >
+          @for (shelf of bookService.shelves; track shelf.index) {
+            <optgroup [label]="shelf.name">
+              @for (genre of shelf.genres; track genre.index) {
+                <option
+                  [value]="genre.index"
+                  [selected]="genre.index === bookService.selectedGenreIndex()"
+                >
+                  {{ genre.name }}
+                </option>
+              }
+            </optgroup>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="slide">
+      <button
+        type="button"
+        class="ar"
+        aria-label="Libri precedenti"
+        (click)="slideCarousel(-1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 4 7 12l8 8" />
+        </svg>
+      </button>
+
+      <div
+        #booksGrid
+        class="grid"
+        tabindex="0"
+        aria-label="Libri del genere"
+        (keydown)="onGridKeydown($event)"
+      >
+        @for (book of bookService.selectedGenre().books; track book.id) {
+          <article class="book">
+            <button
+              type="button"
+              class="cv"
+              [attr.aria-label]="'Apri la scheda: ' + book.title"
+              (click)="bookService.openPreview(book)"
+            >
+              <app-book-cover
+                [book]="book"
+                [palette]="bookService.selectedGenre().palette"
+              />
+            </button>
+
+            <div class="book-body">
+              <p class="fm">{{ bookService.getFormatLabel(book.format) }}</p>
+              <h3>{{ book.title }}</h3>
+              <p class="au">{{ book.author }}, {{ book.year }}</p>
+              <p>{{ book.description }}</p>
+
+              <div class="ctl">
+                @if (book.availableCopies === 0) {
+                  <p class="out">Copie esaurite</p>
+                  <button
+                    type="button"
+                    class="btn ln"
+                    (click)="bookService.openPreview(book)"
+                  >
+                    Vedi la scheda
+                  </button>
+                } @else {
+                  @if (cartService.findEntry(book.id, 'PURCHASE'); as buyEntry) {
+                    <button
+                      type="button"
+                      class="btn on"
+                      (click)="cartService.openDrawer()"
+                    >
+                      Nel carrello{{ buyEntry.quantity > 1 ? ': ' + buyEntry.quantity : '' }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn"
+                      (click)="cartService.addItem(book, 'PURCHASE')"
+                    >
+                      Acquista {{ formatEuro(book.purchasePrice) }}
+                    </button>
+                  }
+
+                  @if (cartService.findEntry(book.id, 'RENTAL')) {
+                    <button
+                      type="button"
+                      class="btn ln on"
+                      (click)="cartService.openDrawer()"
+                    >
+                      Noleggio nel carrello
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn ln"
+                      (click)="cartService.addItem(book, 'RENTAL')"
+                    >
+                      Noleggia {{ formatEuro(book.rentalPrice) }}
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="ar"
+        aria-label="Libri successivi"
+        (click)="slideCarousel(1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 4 8 8-8 8" />
+        </svg>
+      </button>
+    </div>
+
+    <p class="note">
+      Tutto è inventato: libri, autori, recensioni, account, prezzi, incontri e recapiti servono
+      solo a provare il sito.
+    </p>
+  </div>
 </section>
 
-<section class="vantaggi">
-    <mat-card appearance="outlined" class="riquadro">
-        <mat-icon class="icona">shopping_bag</mat-icon>
-        <h2>Acquista</h2>
-        <p>acquista il libro:cartaceo o digitale</p>
-    </mat-card>
-    <mat-card appearance="outlined" class="riquadro">
-        <mat-icon class="icona">event_repeat</mat-icon>
-        <h2>noleggia</h2>
-        <p>ottieni il libro per un numero limitato di giorni</p>
-    </mat-card>
-    <mat-card appearance="outlined" class="riquadro">
-        <mat-icon class="icona">headphone</mat-icon>
-        <h2>Ebook e audiolibri</h2>
-        <p>Leggi o ascolta direttamente dal tuo dispositivo</p>
-    </mat-card>
+<!-- 3. Panoramica dei cinque scaffali -->
+<section id="tutte" class="band">
+  <div class="in">
+    <h2 class="section-head">I cinque scaffali</h2>
+    <p>Tre generi ciascuno. Scegline uno e la sala ti accompagna lì davanti.</p>
+
+    <div class="coll">
+      @for (shelf of bookService.shelves; track shelf.index) {
+        <article>
+          <div class="tri" aria-hidden="true">
+            @for (item of getShelfTriBooks(shelf); track item.book.id) {
+              <app-book-cover
+                class="tri-item"
+                [book]="item.book"
+                [palette]="item.palette"
+                [width]="240"
+              />
+            }
+          </div>
+          <h3>{{ shelf.name }}</h3>
+          <p>{{ getShelfGenreNames(shelf) }}</p>
+          <button type="button" (click)="goToShelfFromCard(shelf.index)">
+            Vai allo scaffale
+          </button>
+        </article>
+      }
+    </div>
+  </div>
 </section>
 
+<!-- 4. Incontri in libreria -->
+<section id="incontri" class="band">
+  <div class="split">
+    <div>
+      <h2 class="section-head">Ci si trova fra gli scaffali</h2>
+      <p class="incontri-sub">
+        Gli incontri sono gratuiti. Le sedie sono venti: chi arriva prima si siede.
+      </p>
+    </div>
 
+    <ul>
+      @for (ev of bookService.events; track ev.title) {
+        <li>
+          <b>{{ ev.schedule }}</b>
+          <h3>{{ ev.title }}</h3>
+          <p>{{ ev.description }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- 5. Orari e contatti -->
+<section id="visita" class="band">
+  <div class="in">
+    <h2 class="section-head">Vieni a trovarci</h2>
+
+    <div>
+      <h3>Orari</h3>
+      <dl>
+        <dt>Lunedì</dt>
+        <dd>15.00–19.30</dd>
+        <dt>Martedì–venerdì</dt>
+        <dd>9.30–19.30</dd>
+        <dt>Sabato</dt>
+        <dd>9.30–20.00</dd>
+        <dt>Domenica</dt>
+        <dd>Chiuso</dd>
+      </dl>
+    </div>
+
+    <div>
+      <h3>Dove siamo</h3>
+      <p>
+        Via dei Tipografi 12<br />
+        Telefono 555 0142<br />
+        ciao&#64;libreriaocra.example
+      </p>
+    </div>
+  </div>
+</section>

@@ -1,22 +1,444 @@
-/* Il tema di Angular Material (colori azure/blue) arriva dal file
-   prebuilt-themes/azure-blue.css indicato in angular.json */
+/* ==========================================================================
+   Design System globale — Libreria Ocra (palette castagno e ocra)
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbf4e6, #22120a);
+  --ink: light-dark(#33190d, #f6e6cb);
+  --soft: light-dark(#77502f, #d3b48f);
+  --wall: light-dark(#e6cb9b, #4a2c1a);
+  --wallink: light-dark(#3a1c0e, #f6e6cb);
+  --act: light-dark(#b34d14, #f0a05a);
+  --onact: light-dark(#fff8ea, #2a1208);
+  --line: light-dark(#dcc49c, #5f3d26);
+  --panel: light-dark(#fffcf5, #351d10);
+  --tint: light-dark(#f1e2c6, #2b170d);
+  --tile: light-dark(#dfc296, #54331f);
+  --band: light-dark(#5a2e1a, #3d1f11);
+  --blush: light-dark(#ecd0a2, #44281a);
+  --head: light-dark(#a3420f, #f4ab66);
+  --cw: max(74vw, min(100vw, 960px));
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (max-width: 860px) {
+  :root {
+    --cw: 100%;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
 
 html {
   height: 100%;
+  scroll-padding-top: 88px;
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 860px) {
+  html {
+    scroll-padding-top: 76px;
+  }
 }
 
 body {
-  /* tema chiaro; "dark" per il tema scuro */
-  color-scheme: light;
-
-  /* colori e font presi dalle variabili del tema Material;
-     il valore dopo la virgola si usa se la variabile manca */
-  background-color: var(--mat-sys-surface, #ffffff);
-  color: var(--mat-sys-on-surface, #1a1b1f);
-  font: var(--mat-sys-body-medium, 400 14px / 20px Roboto, "Helvetica Neue", sans-serif);
-
   margin: 0;
-  height: 100%;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 'Montserrat', system-ui, sans-serif;
+  overflow-x: clip;
 }
 
-/* Qui puoi aggiungere gli stili globali dell'applicazione */
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font: 700 clamp(28px, 3.5vw, 42px) / 1.25 'Libre Baskerville', Georgia, serif;
+  text-wrap: balance;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--act);
+  outline-offset: 3px;
+}
+
+/* Layout condiviso */
+.in {
+  max-width: 1240px;
+  margin: auto;
+}
+
+.band {
+  padding: clamp(36px, 5vw, 72px) max(5vw, 16px);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 4vw, 60px);
+  align-items: center;
+  width: min(1240px, 90vw);
+  margin: auto;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+@media (max-width: 800px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Pulsanti tipografici */
+.btn,
+.wb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--act);
+  color: var(--onact);
+  font: 700 13px/1.3 'Libre Baskerville', Georgia, serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  filter: brightness(1.12);
+}
+
+.btn.ln {
+  background: transparent;
+  color: var(--head);
+  box-shadow: inset 0 0 0 2px var(--act);
+}
+
+.btn.ln:hover {
+  background: var(--act);
+  color: var(--onact);
+  filter: none;
+}
+
+.btn.on {
+  background: var(--tint);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.wb {
+  border: 2px solid #fff;
+  background: #fff;
+  color: #2a1a14;
+}
+
+.wb:hover {
+  background: transparent;
+  color: #fff;
+}
+
+.wb.o {
+  background: transparent;
+  color: #fff;
+}
+
+.wb.o:hover {
+  background: #fff;
+  color: #2a1a14;
+}
+
+.lk {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 700;
+  color: var(--head);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-align: left;
+}
+
+/* Scheda libro riutilizzabile (Home, Catalogo, ecc.) */
+.book {
+  background: var(--panel);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.book .cv {
+  border: 0;
+  padding: 30px 22%;
+  background: color-mix(in srgb, var(--line) 60%, var(--panel));
+  display: block;
+  width: 100%;
+}
+
+.book .cv app-book-cover {
+  transition: transform 0.25s;
+}
+
+.book .cv:hover app-book-cover {
+  transform: translateY(-6px);
+}
+
+.book-body {
+  padding: 18px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.fm {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soft);
+  margin-bottom: 4px;
+}
+
+.book h3 {
+  font: 700 17px/1.4 'Libre Baskerville', Georgia, serif;
+  color: var(--head);
+}
+
+.book p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.au {
+  color: var(--soft);
+  margin: 4px 0 8px;
+}
+
+.ctl {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.ctl .btn {
+  width: 100%;
+  padding: 8px 10px;
+}
+
+.out {
+  font-weight: 700;
+}
+
+/* Canvas copertine e scena 3D */
+canvas.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1px 4px 4px 1px;
+  box-shadow: 0 12px 22px #1a0d0855;
+}
+
+.sala > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.sala > canvas.point {
+  cursor: pointer;
+}
+
+.sala > canvas.drag {
+  cursor: grabbing;
+}
+
+/* Finestre di dialogo native (Carrello, Anteprima libro) e Toast */
+dialog {
+  border: 0;
+  padding: 0;
+  background: var(--panel);
+  color: var(--ink);
+  max-width: none;
+  max-height: none;
+}
+
+dialog::backdrop {
+  background: #2e160bbb;
+}
+
+.close-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.close-x:hover {
+  background: var(--line);
+}
+
+.cart-drawer {
+  width: min(430px, 100vw);
+  height: 100dvh;
+  margin: 0 0 0 auto;
+}
+
+.cart-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.cart-drawer h2 {
+  font-size: 32px;
+  padding: 24px 24px 14px;
+}
+
+.book-dialog {
+  width: min(740px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 32px;
+}
+
+.card-in {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.card-in h2 {
+  font-size: clamp(24px, 3vw, 32px);
+  color: var(--head);
+  padding-right: 32px;
+}
+
+.card-in .desc {
+  margin: 12px 0 16px;
+}
+
+.card-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 20px;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+.card-meta dt {
+  color: var(--soft);
+}
+
+.card-meta dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.modal-ctl {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  margin-top: 0;
+}
+
+.detail-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .book-dialog {
+    padding: 24px 18px;
+  }
+  .card-in {
+    grid-template-columns: 1fr;
+  }
+  .card-in app-book-cover {
+    max-width: 170px;
+  }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: #3a1c0e;
+  color: #fff8ea;
+  padding: 12px 20px;
+  box-shadow: 0 6px 20px #0006;
+  max-width: calc(100vw - 32px);
+  width: max-content;
+  z-index: 20;
+}
+
+.toast button {
+  border: 0;
+  background: none;
+  color: #f4ab66;
+  font-weight: 700;
+  min-height: 44px;
+  margin: -10px -8px -10px 8px;
+  padding: 0 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

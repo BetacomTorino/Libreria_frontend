@@ -1,0 +1,184 @@
+:host {
+  display: block;
+}
+
+.sala {
+  position: relative;
+  height: clamp(480px, calc(100vh - 176px), 860px);
+  background: var(--wall);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 24px;
+  color: var(--wallink);
+  font-weight: 600;
+}
+
+.walk {
+  position: absolute;
+  top: 42%;
+  z-index: 2;
+  min-height: 60px;
+  max-width: 150px;
+  border: 0;
+  background: #fffaf0;
+  color: #3a1c0e;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px 0 14px;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: left;
+  box-shadow: 0 4px 14px #2e160b66;
+}
+
+.walk:hover {
+  background: #b34d14;
+  color: #fff8ea;
+}
+
+.walk.prev {
+  left: 16px;
+}
+
+.walk.next {
+  right: 16px;
+  padding: 0 14px 0 18px;
+  text-align: right;
+}
+
+.walk svg {
+  flex: none;
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hud {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pan {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fffaf0;
+  color: #3a1c0e;
+  padding: 6px;
+  box-shadow: 0 6px 20px #2e160b66;
+  max-width: 100%;
+}
+
+.shelf-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.shelf-tabs button {
+  min-height: 46px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+.shelf-tabs button:hover {
+  background: #ead5ae;
+}
+
+.shelf-tabs button[aria-pressed='true'] {
+  background: #5a2e1a;
+  color: #fff8ea;
+}
+
+.go-btn {
+  background: #b34d14;
+  color: #fff8ea;
+}
+
+.go-btn svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 250px;
+  background: #3a1c0e;
+  color: #fff8ea;
+  padding: 8px 13px;
+  font-size: 14px;
+  line-height: 1.35;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tip b {
+  display: block;
+  font-size: 15px;
+}
+
+@media (max-width: 640px) {
+  .sala {
+    height: clamp(450px, 64vh, 620px);
+  }
+  .walk {
+    width: 48px;
+    min-height: 56px;
+    padding: 0;
+    justify-content: center;
+    top: 38%;
+  }
+  .walk span {
+    display: none;
+  }
+  .walk.prev {
+    left: 8px;
+  }
+  .walk.next {
+    right: 8px;
+  }
+  .pan {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .shelf-tabs {
+    width: 100%;
+  }
+  .shelf-tabs button {
+    flex: 1 1 auto;
+    padding: 0 6px;
+    font-size: 15px;
+  }
+  .go-btn {
+    width: 100%;
+  }
+}

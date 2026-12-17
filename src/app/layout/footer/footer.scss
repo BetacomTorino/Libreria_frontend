@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.site-footer {
+  background: var(--band);
+  color: #fff;
+  padding: 36px max(5vw, 16px) 56px;
+}
+
+.site-footer .in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 30px;
+  align-items: center;
+}
+
+.site-footer b {
+  font: 700 21px 'Libre Baskerville', Georgia, serif;
+  margin-right: auto;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.mark {
+  width: 52px;
+  flex: none;
+}
+
+.site-footer a {
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.site-footer a:hover {
+  color: #f4ab66;
+}

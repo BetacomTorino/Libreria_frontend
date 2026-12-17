@@ -1,8 +1,294 @@
-<mat-toolbar color="primary" class="navbar">
-    <a routerLink="/" class="logo">Libreria</a>
-    <a mat-button routerLink="/books" routerLinkActive="attivo">Catalogo</a>
-    <span class="spazio"></span>
-    <a mat-icon-button routerLink="/cart" aria-label="Carrello">
-        <mat-icon>shopping_cart</mat-icon>
+<div class="top">
+  <div class="in">
+    <span>ciao&#64;libreriaocra.example</span>
+    <a [routerLink]="['/']" fragment="incontri">Incontri</a>
+    <a [routerLink]="['/']" fragment="visita">Orari e contatti</a>
+  </div>
+</div>
+
+<header class="site-header">
+  <nav class="in" aria-label="Principale">
+    <a class="logo" [routerLink]="['/']" fragment="home">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="31" fill="var(--act)" />
+        <path
+          d="M32 21c-5-4-12-5-19-4v27c7-1 14 0 19 4 5-4 12-5 19-4V17c-7-1-14 0-19 4z"
+          fill="#fffaf0"
+        />
+        <path
+          d="M32 21v27M18 25c4 0 7 1 10 2M18 32c4 0 7 1 10 2M46 25c-4 0-7 1-10 2M46 32c-4 0-7 1-10 2"
+          fill="none"
+          stroke="#3a1c0e"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      Libreria<br />Ocra
     </a>
-</mat-toolbar>
+
+    <div class="links">
+      <a [routerLink]="['/']" fragment="home">Scaffali</a>
+      <a routerLink="/books" routerLinkActive="active">Catalogo</a>
+      <a [routerLink]="['/']" fragment="incontri">Incontri</a>
+      <a [routerLink]="['/']" fragment="visita">Orari</a>
+    </div>
+
+    <form #searchWrap class="find" role="search" (submit)="onSearchSubmit($event)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15.5 15.5 6 6" />
+      </svg>
+      <input
+        id="navbar-search-input"
+        type="search"
+        enterkeyhint="search"
+        placeholder="Titolo, autore, genere"
+        aria-label="Cerca un titolo, un autore o un genere"
+        autocomplete="off"
+        [value]="searchQuery()"
+        (input)="onSearchInput($event)"
+        (focus)="onSearchFocus()"
+        (keydown.escape)="suggestionsOpen.set(false)"
+      />
+      <button type="submit" class="sb">Cerca</button>
+
+      @if (suggestionsOpen()) {
+        <div class="hits" role="listbox" aria-label="Suggerimenti di ricerca">
+          @if (hasSuggestions()) {
+            @for (genre of suggestions().genres; track genre) {
+              <button type="button" (click)="pickGenreSuggestion(genre)">
+                {{ genre }}
+                <small>Genere</small>
+              </button>
+            }
+            @for (author of suggestions().authors; track author) {
+              <button type="button" (click)="pickAuthorSuggestion(author)">
+                {{ author }}
+                <small>Autore</small>
+              </button>
+            }
+            @for (book of suggestions().books; track book.id) {
+              <button type="button" (click)="pickBookSuggestion(book)">
+                {{ book.title }}
+                <small>{{ book.author }}</small>
+              </button>
+            }
+            @if (suggestions().total > 0) {
+              <button type="submit" class="all">
+                @if (suggestions().total === 1) {
+                  Vedi il risultato nel catalogo
+                } @else {
+                  Vedi tutti i {{ suggestions().total }} risultati
+                }
+              </button>
+            }
+          } @else {
+            <p>Nessun suggerimento immediato. Premi Invio per cercare nel catalogo.</p>
+          }
+        </div>
+      }
+    </form>
+
+    <details #mobileMenu class="menu">
+      <summary>Menu</summary>
+      <div (click)="closeMobileMenu()">
+        <a [routerLink]="['/']" fragment="home">Scaffali</a>
+        <a routerLink="/books">Catalogo</a>
+        <a [routerLink]="['/']" fragment="incontri">Incontri</a>
+        <a [routerLink]="['/']" fragment="visita">Orari e contatti</a>
+      </div>
+    </details>
+
+    <div class="who">
+      <button type="button" class="acc-btn" (click)="onAccountClick()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4.5" />
+          <path d="M3.5 21c1-5 4.5-7 8.5-7s7.5 2 8.5 7" />
+        </svg>
+        <span>Accedi</span>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      id="cartBtn"
+      class="cart-btn"
+      aria-label="Apri il carrello"
+      (click)="cartService.openDrawer()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8h14l1 13H4zM8.5 8V6a3.5 3.5 0 0 1 7 0v2" />
+      </svg>
+      <span class="count">{{ cartService.totalCount() }}</span>
+    </button>
+  </nav>
+</header>
+
+<!-- Cassetto laterale del carrello -->
+<dialog
+  #cartDialog
+  class="cart-drawer"
+  aria-label="Carrello"
+  (close)="cartService.closeDrawer()"
+  (click)="onCartDialogClick($event)"
+>
+  <button
+    type="button"
+    class="close-x"
+    aria-label="Chiudi carrello"
+    (click)="cartService.closeDrawer()"
+  >
+    ×
+  </button>
+  <h2>Carrello</h2>
+
+  <div class="rows">
+    @if (cartService.items().length === 0) {
+      <p class="empty-msg">
+        Il carrello è vuoto. Scegli un ripiano e acquista o noleggia il primo libro.
+      </p>
+    } @else {
+      @for (item of cartService.items(); track item.id) {
+        <div class="row">
+          <app-book-cover
+            [book]="item.book"
+            [palette]="getPaletteForBook(item.book)"
+            [width]="108"
+          />
+          <div>
+            <b>{{ item.book.title }}</b>
+            {{ typeLabels[item.type] }},
+            {{ bookService.getFormatLabel(item.book.format).toLowerCase() }}<br />
+            {{ formatEuro(cartService.getUnitPrice(item) * item.quantity) }}
+          </div>
+          @if (item.type === 'PURCHASE' && item.book.format === 'PHYSICAL') {
+            <div class="qty">
+              <button
+                type="button"
+                aria-label="Togli una copia"
+                (click)="cartService.updateQuantity(item.id, item.quantity - 1)"
+              >
+                −
+              </button>
+              <span>{{ item.quantity }}</span>
+              <button
+                type="button"
+                aria-label="Aggiungi una copia"
+                (click)="cartService.updateQuantity(item.id, item.quantity + 1)"
+              >
+                +
+              </button>
+            </div>
+          } @else {
+            <button
+              type="button"
+              class="lk"
+              (click)="cartService.updateQuantity(item.id, 0)"
+            >
+              Togli
+            </button>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  @if (cartService.items().length > 0) {
+    <div class="pay">
+      <div class="tot">
+        <span>Totale</span>
+        <span>{{ formatEuro(cartService.totalAmount()) }}</span>
+      </div>
+      <a class="btn" routerLink="/cart" (click)="cartService.closeDrawer()">
+        Vai alla pagina carrello
+      </a>
+    </div>
+  }
+</dialog>
+
+<!-- Modale anteprima rapida scheda libro -->
+<dialog
+  #previewDialog
+  class="book-dialog"
+  aria-label="Scheda del libro"
+  (close)="bookService.closePreview()"
+  (click)="onPreviewDialogClick($event)"
+>
+  @if (bookService.previewBook(); as book) {
+    <button
+      type="button"
+      class="close-x"
+      aria-label="Chiudi scheda"
+      (click)="bookService.closePreview()"
+    >
+      ×
+    </button>
+
+    <div class="card-in">
+      <app-book-cover [book]="book" [palette]="getPaletteForBook(book)" [width]="360" />
+
+      <div>
+        <p class="fm">
+          {{ bookService.getFormatLabel(book.format) }} · {{ book.shelfName }} /
+          {{ book.genreName }}
+        </p>
+        <h2>{{ book.title }}</h2>
+        <p class="au">{{ book.author }}, {{ book.year }}</p>
+        <p class="desc">{{ book.description }}</p>
+
+        <dl class="card-meta">
+          <dt>Editore</dt>
+          <dd>{{ book.publisher }}</dd>
+          @if (book.pageCount) {
+            <dt>Pagine</dt>
+            <dd>{{ book.pageCount }}</dd>
+          }
+          @if (book.durationMinutes) {
+            <dt>Durata</dt>
+            <dd>{{ formatDuration(book.durationMinutes) }}</dd>
+          }
+          <dt>ISBN</dt>
+          <dd>{{ book.isbn }}</dd>
+        </dl>
+
+        <div class="ctl modal-ctl">
+          @if (book.availableCopies === 0) {
+            <p class="out">Copie esaurite</p>
+          } @else {
+            <button
+              type="button"
+              class="btn"
+              (click)="cartService.addItem(book, 'PURCHASE')"
+            >
+              Acquista {{ formatEuro(book.purchasePrice) }}
+            </button>
+            <button
+              type="button"
+              class="btn ln"
+              (click)="cartService.addItem(book, 'RENTAL')"
+            >
+              Noleggia {{ formatEuro(book.rentalPrice) }}
+            </button>
+          }
+        </div>
+
+        <a
+          class="lk detail-link"
+          [routerLink]="['/books', book.id]"
+          (click)="bookService.closePreview()"
+        >
+          Apri pagina scheda libro →
+        </a>
+      </div>
+    </div>
+  }
+</dialog>
+
+@if (cartService.toast(); as toast) {
+  <div class="toast" role="status">
+    {{ toast.text }}
+    @if (toast.showCartLink) {
+      <button type="button" (click)="cartService.openDrawer()">Vedi carrello</button>
+    }
+  </div>
+}
