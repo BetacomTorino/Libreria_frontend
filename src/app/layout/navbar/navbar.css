@@ -22,15 +22,6 @@
   margin-right: auto;
 }
 
-.top a {
-  text-decoration: none;
-  padding: 10px 0;
-}
-
-.top a:hover {
-  text-decoration: underline;
-}
-
 .site-header {
   position: sticky;
   top: 0;
@@ -347,9 +338,6 @@
   .top .in,
   .site-header nav {
     padding-inline: 16px;
-  }
-  .top a:nth-of-type(1) {
-    display: none;
   }
   .site-header nav {
     flex-wrap: wrap;
