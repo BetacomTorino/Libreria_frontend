@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestGuard } from './core/guards/auth-guard';
+import { authGuard,guestGuard } from './core/guards/auth-guard';
 import { BookDetail } from './pages/book-detail/book-detail';
 import { BookList } from './pages/book-list/book-list';
 import { Cart } from './pages/cart/cart';
@@ -11,6 +11,7 @@ export const routes: Routes = [
   { path: 'books', component: BookList },
   { path: 'books/:id', component: BookDetail },
   { path: 'cart', component: Cart },
+  {path: 'cart',component:Cart, canActivate: [authGuard]},
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
