@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { API_BASE_URL, BACKEND_URL } from '../config/api.config';
+import { API_BASE_URL } from '../config/api.config';
 import { Book, CatalogFilter, CatalogSort, Page } from '../../shared/folder/book';
 
 @Injectable({ providedIn: 'root' })
@@ -31,6 +31,6 @@ export class BookService {
   }
 
   coverUrl(book: Pick<Book, 'coverPath'>): string | null {
-    return book.coverPath ? `${BACKEND_URL}/${book.coverPath}` : null;
+    return book.coverPath ? `${API_BASE_URL}/images/${book.coverPath}` : null;
   }
 }
