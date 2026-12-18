@@ -1,1 +1,82 @@
-<p>cart works!</p>
+<h1>Il tuo carrello</h1>
+
+@if (errorMsg()) {
+  <p class="errore">{{ errorMsg() }}</p>
+}
+
+@if (cart.items().length === 0) {
+  <div class="vuoto">
+    <mat-icon>shopping_cart</mat-icon>
+    <p>Il carrello è vuoto.</p>
+    <a mat-flat-button routerLink="/books">Sfoglia il catalogo</a>
+  </div>
+} @else {
+  <div class="contenitore">
+
+    <!-- righe del carrello -->
+    <div class="righe">
+      @for (item of cart.items(); track item.id) {
+        <div class="riga">
+          <div class="copertina">
+            @if (item.coverPath) {
+              <img [src]="item.coverPath" [alt]="item.bookTitle">
+            } @else {
+              <mat-icon>menu_book</mat-icon>
+            }
+          </div>
+
+          <div class="info">
+            <a class="titolo" [routerLink]="['/books', item.bookId]">{{ item.bookTitle }}</a>
+            <div class="etichette">
+              <span class="etichetta">{{ formatLabel[item.bookFormat] }}</span>
+              <span class="etichetta" [class.noleggio]="item.type === 'RENTAL'">
+                {{ item.type === 'RENTAL' ? 'Noleggio' : 'Acquisto' }}
+              </span>
+              @if (item.renewalOfRentalId) {
+                <span class="etichetta noleggio">Rinnovo</span>
+              }
+            </div>
+            <div class="prezzo-unitario">{{ item.unitPrice | currency:'EUR' }} cad.</div>
+          </div>
+
+          <div class="quantita">
+            @if (item.type === 'PURCHASE' && item.bookFormat === 'PHYSICAL') {
+              <button mat-icon-button (click)="changeQuantity(item, item.quantity - 1)"
+                      [disabled]="item.quantity <= 1" aria-label="Diminuisci quantità">
+                <mat-icon>remove</mat-icon>
+              </button>
+              <span>{{ item.quantity }}</span>
+              <button mat-icon-button (click)="changeQuantity(item, item.quantity + 1)"
+                      aria-label="Aumenta quantità">
+                <mat-icon>add</mat-icon>
+              </button>
+            } @else {
+              <span class="singola">1 copia</span>
+            }
+          </div>
+
+          <div class="subtotale">{{ item.subtotal | currency:'EUR' }}</div>
+
+          <button mat-icon-button (click)="remove(item)" aria-label="Rimuovi dal carrello">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- riepilogo -->
+    <aside class="riepilogo">
+      <h2>Riepilogo</h2>
+      <div class="voce">
+        <span>Articoli</span>
+        <span>{{ cart.count() }}</span>
+      </div>
+      <div class="voce totale">
+        <span>Totale</span>
+        <span>{{ cart.total() | currency:'EUR' }}</span>
+      </div>
+      <a mat-flat-button routerLink="/checkout" class="pieno">Procedi al checkout</a>
+      <button mat-button (click)="clear()" class="pieno">Svuota carrello</button>
+    </aside>
+  </div>
+}

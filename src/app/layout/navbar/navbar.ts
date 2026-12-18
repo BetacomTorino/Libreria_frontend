@@ -6,6 +6,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth-service';
+import {CartService} from '../../core/services/cart-service';
+import {MatBadgeModule} from '@angular/material/badge';
 
 @Component({
   imports: [
@@ -16,12 +18,14 @@ import { AuthService } from '../../core/services/auth-service';
     MatIconModule,
     MatMenuModule,
     MatDividerModule,
+    MatBadgeModule,
   ],
   selector: 'app-navbar',
   styleUrl: './navbar.css',
   templateUrl: './navbar.html',
 })
 export class Navbar {
+  readonly cart = inject(CartService);
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
