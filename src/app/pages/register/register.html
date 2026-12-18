@@ -1,0 +1,286 @@
+<section class="auth-page">
+  <mat-card appearance="outlined" class="auth-card register-card">
+    <mat-card-header>
+      <mat-card-title>Crea un account</mat-card-title>
+      <mat-card-subtitle>Registrati per acquistare o noleggiare libri</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (errorMessage()) {
+        <div class="banner banner-error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+        <h2 class="section-title">Credenziali</h2>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Username</mat-label>
+            <input
+              matInput
+              type="text"
+              formControlName="username"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            />
+            @if (form.controls.username.hasError('required')) {
+              <mat-error>Lo username è obbligatorio</mat-error>
+            } @else if (
+              form.controls.username.hasError('minlength') ||
+              form.controls.username.hasError('maxlength')
+            ) {
+              <mat-error>Deve avere tra 3 e 50 caratteri</mat-error>
+            } @else if (form.controls.username.hasError('server')) {
+              <mat-error>{{ form.controls.username.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              required
+            />
+            @if (form.controls.email.hasError('required')) {
+              <mat-error>L'email è obbligatoria</mat-error>
+            } @else if (form.controls.email.hasError('email')) {
+              <mat-error>Inserisci un'email valida</mat-error>
+            } @else if (form.controls.email.hasError('server')) {
+              <mat-error>{{ form.controls.email.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Password</mat-label>
+            <input
+              matInput
+              [type]="hidePassword() ? 'password' : 'text'"
+              formControlName="password"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="hidePassword.set(!hidePassword())"
+              [attr.aria-label]="hidePassword() ? 'Mostra password' : 'Nascondi password'"
+              [attr.aria-pressed]="!hidePassword()"
+            >
+              <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+            @if (form.controls.password.hasError('required')) {
+              <mat-error>La password è obbligatoria</mat-error>
+            } @else if (
+              form.controls.password.hasError('minlength') ||
+              form.controls.password.hasError('maxlength')
+            ) {
+              <mat-error>Deve avere tra 8 e 72 caratteri</mat-error>
+            } @else if (form.controls.password.hasError('server')) {
+              <mat-error>{{ form.controls.password.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Conferma password</mat-label>
+            <input
+              matInput
+              [type]="hideConfirmPassword() ? 'password' : 'text'"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+              [errorStateMatcher]="confirmErrorMatcher"
+              required
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="hideConfirmPassword.set(!hideConfirmPassword())"
+              [attr.aria-label]="
+                hideConfirmPassword() ? 'Mostra password' : 'Nascondi password'
+              "
+              [attr.aria-pressed]="!hideConfirmPassword()"
+            >
+              <mat-icon>{{
+                hideConfirmPassword() ? 'visibility' : 'visibility_off'
+              }}</mat-icon>
+            </button>
+            @if (form.controls.confirmPassword.hasError('required')) {
+              <mat-error>Conferma la password</mat-error>
+            } @else if (form.hasError('passwordMismatch')) {
+              <mat-error>Le password non corrispondono</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <h2 class="section-title">Dati personali</h2>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Nome</mat-label>
+            <input
+              matInput
+              type="text"
+              formControlName="firstName"
+              autocomplete="given-name"
+              required
+            />
+            @if (form.controls.firstName.hasError('required')) {
+              <mat-error>Il nome è obbligatorio</mat-error>
+            } @else if (form.controls.firstName.hasError('maxlength')) {
+              <mat-error>Massimo 100 caratteri</mat-error>
+            } @else if (form.controls.firstName.hasError('server')) {
+              <mat-error>{{ form.controls.firstName.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Cognome</mat-label>
+            <input
+              matInput
+              type="text"
+              formControlName="lastName"
+              autocomplete="family-name"
+              required
+            />
+            @if (form.controls.lastName.hasError('required')) {
+              <mat-error>Il cognome è obbligatorio</mat-error>
+            } @else if (form.controls.lastName.hasError('maxlength')) {
+              <mat-error>Massimo 100 caratteri</mat-error>
+            } @else if (form.controls.lastName.hasError('server')) {
+              <mat-error>{{ form.controls.lastName.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Telefono</mat-label>
+            <input
+              matInput
+              type="tel"
+              formControlName="phone"
+              autocomplete="tel"
+              placeholder="+39 3331234567"
+              required
+            />
+            @if (form.controls.phone.hasError('required')) {
+              <mat-error>Il telefono è obbligatorio</mat-error>
+            } @else if (form.controls.phone.hasError('pattern')) {
+              <mat-error>Usa 6-20 caratteri tra cifre, spazi e +</mat-error>
+            } @else if (form.controls.phone.hasError('server')) {
+              <mat-error>{{ form.controls.phone.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <h2 class="section-title">Indirizzo</h2>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Via / Piazza</mat-label>
+            <input
+              matInput
+              type="text"
+              formControlName="street"
+              autocomplete="street-address"
+              required
+            />
+            @if (form.controls.street.hasError('required')) {
+              <mat-error>L'indirizzo è obbligatorio</mat-error>
+            } @else if (form.controls.street.hasError('maxlength')) {
+              <mat-error>Massimo 255 caratteri</mat-error>
+            } @else if (form.controls.street.hasError('server')) {
+              <mat-error>{{ form.controls.street.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Città</mat-label>
+            <input
+              matInput
+              type="text"
+              formControlName="city"
+              autocomplete="address-level2"
+              required
+            />
+            @if (form.controls.city.hasError('required')) {
+              <mat-error>La città è obbligatoria</mat-error>
+            } @else if (form.controls.city.hasError('maxlength')) {
+              <mat-error>Massimo 255 caratteri</mat-error>
+            } @else if (form.controls.city.hasError('server')) {
+              <mat-error>{{ form.controls.city.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="compact-pair">
+            <mat-form-field appearance="outline">
+              <mat-label>CAP</mat-label>
+              <input
+                matInput
+                type="text"
+                formControlName="zipCode"
+                autocomplete="postal-code"
+                inputmode="numeric"
+                maxlength="5"
+                required
+              />
+              @if (form.controls.zipCode.hasError('required')) {
+                <mat-error>CAP obbligatorio</mat-error>
+              } @else if (form.controls.zipCode.hasError('pattern')) {
+                <mat-error>Inserisci 5 cifre</mat-error>
+              } @else if (form.controls.zipCode.hasError('server')) {
+                <mat-error>{{ form.controls.zipCode.getError('server') }}</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Provincia</mat-label>
+              <input
+                matInput
+                type="text"
+                formControlName="province"
+                autocomplete="address-level1"
+                maxlength="2"
+                placeholder="TO"
+                required
+              />
+              @if (form.controls.province.hasError('required')) {
+                <mat-error>Obbligatoria</mat-error>
+              } @else if (form.controls.province.hasError('pattern')) {
+                <mat-error>2 lettere (es. TO)</mat-error>
+              } @else if (form.controls.province.hasError('server')) {
+                <mat-error>{{ form.controls.province.getError('server') }}</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <button
+          mat-flat-button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <mat-spinner diameter="20" aria-hidden="true"></mat-spinner>
+            <span>Registrazione in corso...</span>
+          } @else {
+            <span>Registrati</span>
+          }
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-footer class="auth-footer">
+      <span>Hai già un account?</span>
+      <a routerLink="/login">Accedi</a>
+    </mat-card-footer>
+  </mat-card>
+</section>

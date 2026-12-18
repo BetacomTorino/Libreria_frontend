@@ -3,7 +3,12 @@
     <p>Compra o noleggia libri cartacei, ebokk e audiolibri</p>
     <div class="azioni">
         <a mat-flat-button routerLink="/books">Sfoglia il catalogo</a>
-        <a mat-stroked-button routerLink="/register">Registrati</a>
+        @if (auth.isAuthenticated()) {
+            <a mat-stroked-button routerLink="/cart">Vai al carrello</a>
+        } @else {
+            <a mat-stroked-button routerLink="/login">Accedi</a>
+            <a mat-stroked-button routerLink="/register">Registrati</a>
+        }
     </div>
 
 </section>
@@ -25,5 +30,3 @@
         <p>Leggi o ascolta direttamente dal tuo dispositivo</p>
     </mat-card>
 </section>
-
-
