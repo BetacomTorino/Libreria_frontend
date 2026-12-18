@@ -1,1 +1,207 @@
-<p>book-list works!</p>
+<section class="intestazione">
+  <div>
+    <h1>Catalogo</h1>
+    @if (!loading() && !error()) {
+      <p class="conteggio">
+        {{ total() === 1 ? '1 libro' : total() + ' libri' }}
+      </p>
+    }
+  </div>
+
+  <mat-form-field appearance="outline" class="ricerca" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Cerca per titolo, autore o ISBN</mat-label>
+    <input
+      matInput
+      type="search"
+      [(ngModel)]="searchText"
+      (ngModelChange)="onSearch($event)"
+      autocomplete="off"
+    />
+  </mat-form-field>
+</section>
+
+<div class="layout">
+  <aside class="filtri" aria-label="Filtri">
+    <h2>Filtri</h2>
+
+    <mat-button-toggle-group
+      class="formati"
+      [value]="filter().format ?? null"
+      (change)="update({ format: $event.value ?? undefined })"
+      aria-label="Formato"
+    >
+      <mat-button-toggle [value]="null">Tutti</mat-button-toggle>
+      @for (f of formats; track f.value) {
+        <mat-button-toggle [value]="f.value">
+          <mat-icon>{{ f.icon }}</mat-icon>
+          {{ f.label }}
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Categoria</mat-label>
+      <mat-select
+        [value]="filter().categoryId"
+        (selectionChange)="update({ categoryId: $event.value })"
+      >
+        <mat-option [value]="undefined">Tutte</mat-option>
+        @for (c of categories(); track c.id) {
+          <mat-option [value]="c.id">{{ c.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Genere</mat-label>
+      <mat-select [value]="filter().genreId" (selectionChange)="update({ genreId: $event.value })">
+        <mat-option [value]="undefined">Tutti</mat-option>
+        @for (g of genres(); track g.id) {
+          <mat-option [value]="g.id">{{ g.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Lingua</mat-label>
+      <mat-select
+        [value]="filter().languageId"
+        (selectionChange)="update({ languageId: $event.value })"
+      >
+        <mat-option [value]="undefined">Tutte</mat-option>
+        @for (l of languages(); track l.id) {
+          <mat-option [value]="l.id">{{ l.lang }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="prezzi">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Prezzo da</mat-label>
+        <input
+          matInput
+          type="number"
+          min="0"
+          step="1"
+          [(ngModel)]="minPriceText"
+          (ngModelChange)="onPriceChange()"
+        />
+        <span matTextSuffix>€</span>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>a</mat-label>
+        <input
+          matInput
+          type="number"
+          min="0"
+          step="1"
+          [(ngModel)]="maxPriceText"
+          (ngModelChange)="onPriceChange()"
+        />
+        <span matTextSuffix>€</span>
+      </mat-form-field>
+    </div>
+
+    <mat-slide-toggle
+      [checked]="filter().onlyAvailable === true"
+      (change)="update({ onlyAvailable: $event.checked || undefined })"
+    >
+      Solo disponibili
+    </mat-slide-toggle>
+
+    @if (hasActiveFilters()) {
+      <button mat-button type="button" class="azzera" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Azzera filtri
+      </button>
+    }
+  </aside>
+
+  <section class="risultati">
+    <div class="barra">
+      <mat-form-field appearance="outline" class="ordina" subscriptSizing="dynamic">
+        <mat-label>Ordina per</mat-label>
+        <mat-select [value]="filter().sort ?? 'TITLE'" (selectionChange)="update({ sort: $event.value })">
+          @for (s of sorts; track s.value) {
+            <mat-option [value]="s.value">{{ s.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" class="caricamento" />
+    }
+
+    @if (error(); as message) {
+      <div class="stato errore" role="alert">
+        <mat-icon>cloud_off</mat-icon>
+        <p>{{ message }}</p>
+        <button mat-stroked-button type="button" (click)="update({}, false)">Riprova</button>
+      </div>
+    } @else if (!loading() && books().length === 0) {
+      <div class="stato">
+        <mat-icon>search_off</mat-icon>
+        <p>Nessun libro corrisponde alla ricerca.</p>
+        @if (hasActiveFilters()) {
+          <button mat-stroked-button type="button" (click)="clearFilters()">Azzera filtri</button>
+        }
+      </div>
+    } @else {
+      <div class="griglia" [class.in-caricamento]="loading()">
+        @for (book of books(); track book.id) {
+          <a class="scheda" [routerLink]="['/books', book.id]">
+            <mat-card appearance="outlined">
+              <div class="copertina">
+                @if (coverUrl(book); as src) {
+                  <img [src]="src" [alt]="'Copertina di ' + book.title" loading="lazy" (error)="onCoverError(book)" />
+                } @else {
+                  <div class="segnaposto" aria-hidden="true">
+                    <mat-icon>{{ formatOf(book).icon }}</mat-icon>
+                  </div>
+                }
+                <span class="formato">
+                  <mat-icon>{{ formatOf(book).icon }}</mat-icon>
+                  {{ formatOf(book).label }}
+                </span>
+                @if (!book.available) {
+                  <span class="esaurito">Non disponibile</span>
+                }
+              </div>
+
+              <mat-card-content>
+                <h3 class="titolo" [title]="book.title">{{ book.title }}</h3>
+                <p class="autori">{{ authorsOf(book) }}</p>
+
+                @if (book.averageRating) {
+                  <p class="voto" [attr.aria-label]="'Voto medio ' + book.averageRating.toFixed(1) + ' su 5'">
+                    <span class="stelle">{{ stars(book.averageRating) }}</span>
+                    {{ book.averageRating.toFixed(1) }}
+                    @if (book.reviewCount) {
+                      <span class="recensioni">({{ book.reviewCount }})</span>
+                    }
+                  </p>
+                }
+
+                <div class="prezzo">
+                  <span class="acquisto">{{ euro(book.purchasePrice) }}</span>
+                  <span class="noleggio">Noleggio {{ euro(book.rentalPrice) }}</span>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </a>
+        }
+      </div>
+
+      <mat-paginator
+        [length]="total()"
+        [pageIndex]="filter().page ?? 0"
+        [pageSize]="filter().size ?? 12"
+        [pageSizeOptions]="pageSizes"
+        [showFirstLastButtons]="true"
+        (page)="onPage($event)"
+      />
+    }
+  </section>
+</div>

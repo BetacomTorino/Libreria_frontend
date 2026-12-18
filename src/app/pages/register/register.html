@@ -65,6 +65,7 @@
               [type]="hidePassword() ? 'password' : 'text'"
               formControlName="password"
               autocomplete="new-password"
+              passwordrules="minlength: 8; maxlength: 72; required: lower; required: upper; required: digit; required: special;"
               required
             />
             <button
@@ -84,6 +85,8 @@
               form.controls.password.hasError('maxlength')
             ) {
               <mat-error>Deve avere tra 8 e 72 caratteri</mat-error>
+            } @else if (form.controls.password.hasError('pattern')) {
+              <mat-error>Serve maiuscola, minuscola, numero e simbolo (senza spazi)</mat-error>
             } @else if (form.controls.password.hasError('server')) {
               <mat-error>{{ form.controls.password.getError('server') }}</mat-error>
             }
@@ -119,6 +122,48 @@
               <mat-error>Le password non corrispondono</mat-error>
             }
           </mat-form-field>
+
+          <div class="password-checklist full-width" aria-live="polite">
+            <span class="checklist-title">Requisiti password:</span>
+            <ul class="checklist-items">
+              <li [class.met]="passwordChecks().length">
+                <mat-icon aria-hidden="true">{{
+                  passwordChecks().length ? 'check_circle' : 'radio_button_unchecked'
+                }}</mat-icon>
+                <span>8–72 caratteri</span>
+              </li>
+              <li [class.met]="passwordChecks().upper">
+                <mat-icon aria-hidden="true">{{
+                  passwordChecks().upper ? 'check_circle' : 'radio_button_unchecked'
+                }}</mat-icon>
+                <span>Maiuscola (A–Z)</span>
+              </li>
+              <li [class.met]="passwordChecks().lower">
+                <mat-icon aria-hidden="true">{{
+                  passwordChecks().lower ? 'check_circle' : 'radio_button_unchecked'
+                }}</mat-icon>
+                <span>Minuscola (a–z)</span>
+              </li>
+              <li [class.met]="passwordChecks().digit">
+                <mat-icon aria-hidden="true">{{
+                  passwordChecks().digit ? 'check_circle' : 'radio_button_unchecked'
+                }}</mat-icon>
+                <span>Numero (0–9)</span>
+              </li>
+              <li [class.met]="passwordChecks().special">
+                <mat-icon aria-hidden="true">{{
+                  passwordChecks().special ? 'check_circle' : 'radio_button_unchecked'
+                }}</mat-icon>
+                <span>Simbolo (!&#64;#...)</span>
+              </li>
+            </ul>
+            @if (passwordChecks().hasSpaces) {
+              <div class="checklist-warning">
+                <mat-icon aria-hidden="true">warning</mat-icon>
+                <span>La password non può contenere spazi</span>
+              </div>
+            }
+          </div>
         </div>
 
         <h2 class="section-title">Dati personali</h2>
