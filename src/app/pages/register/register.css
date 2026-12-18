@@ -40,6 +40,57 @@
   gap: 12px;
 }
 
+.password-checklist {
+  background-color: var(--mat-sys-surface-container-low, #f6f8fc);
+  border: 1px solid var(--mat-sys-outline-variant, #d7dde8);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+}
+
+.checklist-title {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.checklist-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.checklist-items li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mat-sys-on-surface-variant, #5f6368);
+}
+
+.checklist-items mat-icon,
+.checklist-warning mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.checklist-items li.met {
+  color: #137333;
+  font-weight: 500;
+}
+
+.checklist-warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #b3261e;
+  font-weight: 500;
+}
+
 .banner-error {
   display: flex;
   align-items: center;

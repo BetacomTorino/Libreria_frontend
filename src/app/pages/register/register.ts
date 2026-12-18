@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -20,6 +21,9 @@ import { Router, RouterLink } from '@angular/router';
 import { catchError, finalize, map, of, switchMap } from 'rxjs';
 import { AuthService } from '../../core/services/auth-service';
 import { RegisterRequest } from '../../shared/models/auth';
+
+export const STRONG_PASSWORD_REGEX =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,72}$/;
 
 const passwordsMatchValidator: ValidatorFn = (
   group: AbstractControl,
@@ -84,7 +88,12 @@ export class Register {
       email: ['', [Validators.required, Validators.email]],
       password: [
         '',
-        [Validators.required, Validators.minLength(8), Validators.maxLength(72)],
+        [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.maxLength(72),
+          Validators.pattern(STRONG_PASSWORD_REGEX),
+        ],
       ],
       confirmPassword: ['', [Validators.required]],
       firstName: ['', [Validators.required, Validators.maxLength(100)]],
@@ -103,6 +112,23 @@ export class Register {
     },
     { validators: passwordsMatchValidator },
   );
+
+  private readonly passwordValue = toSignal(
+    this.form.controls.password.valueChanges,
+    { initialValue: '' },
+  );
+
+  readonly passwordChecks = computed(() => {
+    const value = this.passwordValue();
+    return {
+      length: value.length >= 8 && value.length <= 72,
+      upper: /[A-Z]/.test(value),
+      lower: /[a-z]/.test(value),
+      digit: /\d/.test(value),
+      special: /[^A-Za-z0-9\s]/.test(value),
+      hasSpaces: /\s/.test(value),
+    };
+  });
 
   onSubmit(): void {
     if (this.form.invalid) {
