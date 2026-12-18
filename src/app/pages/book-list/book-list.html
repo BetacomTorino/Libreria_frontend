@@ -151,8 +151,8 @@
     } @else {
       <div class="griglia" [class.in-caricamento]="loading()">
         @for (book of books(); track book.id) {
-          <a class="scheda" [routerLink]="['/books', book.id]">
-            <mat-card appearance="outlined">
+          <mat-card appearance="outlined" class="scheda">
+            <a class="link-libro" [routerLink]="['/books', book.id]">
               <div class="copertina">
                 @if (coverUrl(book); as src) {
                   <img [src]="src" [alt]="'Copertina di ' + book.title" loading="lazy" (error)="onCoverError(book)" />
@@ -170,7 +170,7 @@
                 }
               </div>
 
-              <mat-card-content>
+              <div class="testo">
                 <h3 class="titolo" [title]="book.title">{{ book.title }}</h3>
                 <p class="autori">{{ authorsOf(book) }}</p>
 
@@ -183,14 +183,38 @@
                     }
                   </p>
                 }
+              </div>
+            </a>
 
-                <div class="prezzo">
-                  <span class="acquisto">{{ euro(book.purchasePrice) }}</span>
-                  <span class="noleggio">Noleggio {{ euro(book.rentalPrice) }}</span>
-                </div>
-              </mat-card-content>
-            </mat-card>
-          </a>
+            <div class="prezzo">
+              <span class="acquisto">{{ euro(book.purchasePrice) }}</span>
+              <span class="noleggio">Noleggio {{ euro(book.rentalPrice) }}</span>
+            </div>
+
+            <div class="azioni">
+              <button
+                mat-flat-button
+                type="button"
+                class="aggiungi"
+                [attr.aria-label]="'Aggiungi ' + book.title + ' al carrello'"
+                [disabled]="!book.available || isBusy(book)"
+                (click)="addToCart(book)"
+              >
+                <mat-icon>add_shopping_cart</mat-icon>
+                Aggiungi al carrello
+              </button>
+              <button
+                mat-flat-button
+                type="button"
+                class="compra"
+                [disabled]="!book.available || isBusy(book)"
+                (click)="buyNow(book)"
+              >
+                <mat-icon>shopping_bag</mat-icon>
+                Acquista ora
+              </button>
+            </div>
+          </mat-card>
         }
       </div>
 

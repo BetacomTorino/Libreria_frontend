@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -11,9 +12,12 @@ import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/materi
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, ParamMap, Params, Router, RouterLink } from '@angular/router';
-import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
+import { Observable, Subject, catchError, debounceTime, distinctUntilChanged, finalize, map, of, switchMap, tap } from 'rxjs';
+import { AuthService } from '../../core/services/auth-service';
 import { BookService } from '../../core/services/book-service';
+import { CartService } from '../../core/services/cart-service';
 import { LookupService } from '../../core/services/lookup-service';
 import {
   Book,
@@ -80,6 +84,9 @@ export class BookList {
   private readonly lookup = inject(LookupService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly cart = inject(CartService);
+  private readonly snackBar = inject(MatSnackBar);
 
   readonly formats = FORMATS;
   readonly sorts = SORTS;
@@ -100,6 +107,7 @@ export class BookList {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly brokenCovers = signal<ReadonlySet<number>>(new Set());
+  readonly busyBooks = signal<ReadonlySet<number>>(new Set());
 
   readonly books = computed(() => this.result()?.content ?? []);
   readonly total = computed(() => this.result()?.page.totalElements ?? 0);
@@ -192,6 +200,44 @@ export class BookList {
     });
   }
 
+  addToCart(book: Book): void {
+    if (!this.ensureLoggedIn()) return;
+    this.addPurchase(book).subscribe({
+      next: () => {
+        const ref = this.snackBar.open(`«${book.title}» aggiunto al carrello`, 'Vai al carrello', {
+          duration: 4000,
+        });
+        ref.onAction().subscribe(() => this.router.navigate(['/cart']));
+      },
+      error: (err: unknown) => this.showError(err),
+    });
+  }
+
+  buyNow(book: Book): void {
+    if (!this.ensureLoggedIn()) return;
+    const alreadyInCart = this.cart
+      .items()
+      .some((item) => item.bookId === book.id && item.type === 'PURCHASE');
+    if (alreadyInCart) {
+      this.router.navigate(['/cart']);
+      return;
+    }
+    this.addPurchase(book).subscribe({
+      next: () => this.router.navigate(['/cart']),
+      error: (err: unknown) => {
+        if (this.errorCode(err) === 'cart_digital_already_in_cart') {
+          this.router.navigate(['/cart']);
+        } else {
+          this.showError(err);
+        }
+      },
+    });
+  }
+
+  isBusy(book: Book): boolean {
+    return this.busyBooks().has(book.id);
+  }
+
   coverUrl(book: Book): string | null {
     return this.brokenCovers().has(book.id) ? null : this.bookService.coverUrl(book);
   }
@@ -215,6 +261,41 @@ export class BookList {
   stars(rating: number): string {
     const full = Math.round(rating);
     return '★'.repeat(full) + '☆'.repeat(5 - full);
+  }
+
+  private ensureLoggedIn(): boolean {
+    if (this.auth.isAuthenticated()) return true;
+    this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+    return false;
+  }
+
+  private addPurchase(book: Book): Observable<unknown> {
+    this.busyBooks.update((set) => new Set(set).add(book.id));
+    return this.cart.add(book.id, 'PURCHASE').pipe(
+      finalize(() =>
+        this.busyBooks.update((set) => {
+          const next = new Set(set);
+          next.delete(book.id);
+          return next;
+        }),
+      ),
+    );
+  }
+
+  private errorCode(err: unknown): string | null {
+    return err instanceof HttpErrorResponse && typeof err.error?.code === 'string'
+      ? err.error.code
+      : null;
+  }
+
+  private showError(err: unknown): void {
+    const message =
+      err instanceof HttpErrorResponse && err.status === 0
+        ? 'Impossibile contattare il server.'
+        : err instanceof HttpErrorResponse && typeof err.error?.msg === 'string'
+          ? err.error.msg
+          : 'Operazione non riuscita, riprova.';
+    this.snackBar.open(message, 'Chiudi', { duration: 5000 });
   }
 
   private validPrice(value: number | null): number | undefined {
