@@ -1,12 +1,16 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import {MatCardModule} from '@angular/material/card';
+import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth-service';
+
 @Component({
-  imports: [RouterLink, MatButtonModule,MatCardModule,MatIconModule],
+  imports: [RouterLink, MatButtonModule, MatCardModule, MatIconModule],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',
 })
-export class Home {}
+export class Home {
+  readonly auth = inject(AuthService);
+}

@@ -1,8 +1,45 @@
 <mat-toolbar color="primary" class="navbar">
-    <a routerLink="/" class="logo">Libreria</a>
-    <a mat-button routerLink="/books" routerLinkActive="attivo">Catalogo</a>
-    <span class="spazio"></span>
-    <a mat-icon-button routerLink="/cart" aria-label="Carrello">
-        <mat-icon>shopping_cart</mat-icon>
+  <a routerLink="/" class="logo">Libreria</a>
+  <a mat-button routerLink="/books" routerLinkActive="attivo">Catalogo</a>
+  <span class="spazio"></span>
+
+  <a mat-icon-button routerLink="/cart" aria-label="Carrello">
+    <mat-icon>shopping_cart</mat-icon>
+  </a>
+
+  @if (auth.isAuthenticated()) {
+    <button mat-button [matMenuTriggerFor]="userMenu" class="user-btn">
+      <mat-icon aria-hidden="true">account_circle</mat-icon>
+      <span>{{ auth.currentUser()?.firstName || auth.currentUser()?.username }}</span>
+      <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+    </button>
+
+    <mat-menu #userMenu="matMenu">
+      @if (auth.currentUser(); as user) {
+        <div class="menu-header">
+          <div class="menu-name">{{ user.firstName }} {{ user.lastName }}</div>
+          <div class="menu-email">{{ user.email }}</div>
+          <div class="menu-role">Ruolo: {{ user.role }}</div>
+          @if (user.status === 'DISABLED') {
+            <div class="menu-warning">Account disabilitato</div>
+          }
+        </div>
+        <mat-divider></mat-divider>
+      }
+      <button mat-menu-item type="button" (click)="onLogout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        <span>Esci</span>
+      </button>
+    </mat-menu>
+  } @else {
+    <a mat-button routerLink="/login" routerLinkActive="attivo">Accedi</a>
+    <a
+      mat-stroked-button
+      routerLink="/register"
+      routerLinkActive="attivo"
+      class="register-link"
+    >
+      Registrati
     </a>
+  }
 </mat-toolbar>

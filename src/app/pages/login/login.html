@@ -1,0 +1,87 @@
+<section class="auth-page">
+  <mat-card appearance="outlined" class="auth-card">
+    <mat-card-header>
+      <mat-card-title>Accedi a Libreria</mat-card-title>
+      <mat-card-subtitle>Inserisci le tue credenziali per continuare</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (registeredSuccess()) {
+        <div class="banner banner-success" role="status">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          <span>Registrazione completata! Accedi con le tue credenziali.</span>
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div class="banner banner-error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Username</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
+          <mat-icon matPrefix aria-hidden="true">person</mat-icon>
+          @if (form.controls.username.hasError('required')) {
+            <mat-error>Inserisci il tuo username</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="current-password"
+            required
+          />
+          <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="hidePassword.set(!hidePassword())"
+            [attr.aria-label]="hidePassword() ? 'Mostra password' : 'Nascondi password'"
+            [attr.aria-pressed]="!hidePassword()"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>Inserisci la password</mat-error>
+          }
+        </mat-form-field>
+
+        <button
+          mat-flat-button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <mat-spinner diameter="20" aria-hidden="true"></mat-spinner>
+            <span>Accesso in corso...</span>
+          } @else {
+            <span>Accedi</span>
+          }
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-footer class="auth-footer">
+      <span>Non hai ancora un account?</span>
+      <a routerLink="/register">Registrati</a>
+    </mat-card-footer>
+  </mat-card>
+</section>
