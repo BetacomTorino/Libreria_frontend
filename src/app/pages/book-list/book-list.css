@@ -1,0 +1,301 @@
+:host {
+  display: block;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+}
+
+.intestazione {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.intestazione h1 {
+  font-size: 2rem;
+  margin: 0;
+}
+
+.conteggio {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface-variant, #44474e);
+}
+
+.ricerca {
+  flex: 1 1 320px;
+  max-width: 480px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* ---------- filtri ---------- */
+
+.filtri {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 16px;
+}
+
+.filtri h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.formati {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.formati mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  vertical-align: text-bottom;
+  margin-right: 4px;
+}
+
+.filtri mat-form-field {
+  width: 100%;
+}
+
+.prezzi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.azzera {
+  align-self: flex-start;
+}
+
+/* ---------- risultati ---------- */
+
+.barra {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.ordina {
+  width: 220px;
+}
+
+.caricamento {
+  margin-bottom: 16px;
+}
+
+.griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 20px;
+  transition: opacity 0.15s;
+}
+
+.griglia.in-caricamento {
+  opacity: 0.5;
+}
+
+.scheda {
+  color: inherit;
+  text-decoration: none;
+  display: block;
+  border-radius: 12px;
+}
+
+.scheda mat-card {
+  height: 100%;
+  overflow: hidden;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+
+.scheda:hover mat-card,
+.scheda:focus-visible mat-card {
+  box-shadow: var(--mat-sys-level2, 0 2px 6px rgb(0 0 0 / 20%));
+  transform: translateY(-2px);
+}
+
+.scheda:focus-visible {
+  outline: 2px solid var(--mat-sys-primary, #005cbb);
+  outline-offset: 2px;
+}
+
+.copertina {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background-color: var(--mat-sys-surface-container, #eceef4);
+}
+
+.copertina img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.segnaposto {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mat-sys-outline, #74777f);
+}
+
+.segnaposto mat-icon {
+  font-size: 56px;
+  width: 56px;
+  height: 56px;
+}
+
+.formato,
+.esaurito {
+  position: absolute;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.formato {
+  top: 8px;
+  background-color: var(--mat-sys-surface, #fff);
+  color: var(--mat-sys-on-surface, #1a1b1f);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+}
+
+.formato mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.esaurito {
+  bottom: 8px;
+  background-color: var(--mat-sys-error, #ba1a1a);
+  color: var(--mat-sys-on-error, #fff);
+}
+
+mat-card-content {
+  padding: 12px 14px 14px !important;
+}
+
+.titolo {
+  font-size: 1rem;
+  line-height: 1.3;
+  margin: 0 0 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+
+.autori {
+  margin: 0 0 6px;
+  color: var(--mat-sys-on-surface-variant, #44474e);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.voto {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant, #44474e);
+}
+
+.stelle {
+  color: #e8a400;
+  letter-spacing: 1px;
+}
+
+.recensioni {
+  opacity: 0.8;
+}
+
+.prezzo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.acquisto {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--mat-sys-primary, #005cbb);
+}
+
+.noleggio {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant, #44474e);
+}
+
+mat-paginator {
+  margin-top: 24px;
+  background: transparent;
+}
+
+/* ---------- stati vuoto / errore ---------- */
+
+.stato {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--mat-sys-on-surface-variant, #44474e);
+}
+
+.stato mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+}
+
+.stato.errore mat-icon {
+  color: var(--mat-sys-error, #ba1a1a);
+}
+
+/* ---------- schermi stretti ---------- */
+
+@media (max-width: 800px) {
+  :host {
+    padding: 16px 12px 32px;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .filtri {
+    position: static;
+  }
+
+  .formati {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .griglia {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+}
