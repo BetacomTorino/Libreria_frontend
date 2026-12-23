@@ -1,1 +1,118 @@
-<p>book-detail works!</p>
+<a mat-button routerLink="/books" class="indietro">
+  <mat-icon>arrow_back</mat-icon> Torna al catalogo
+</a>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (error()) {
+  <div class="messaggio">
+    <mat-icon>search_off</mat-icon>
+    <p>{{ error() }}</p>
+    <a mat-flat-button routerLink="/books">Sfoglia il catalogo</a>
+  </div>
+} @else if (book(); as b) {
+  <article class="dettaglio">
+
+    <!-- copertina -->
+    <div class="copertina">
+      @if (coverUrl(b); as url) {
+        <img [src]="url" [alt]="'Copertina di ' + b.title" (error)="coverBroken.set(true)">
+      } @else {
+        <mat-icon>{{ formats[b.format].icon }}</mat-icon>
+      }
+    </div>
+
+    <!-- informazioni -->
+    <div class="info">
+      <span class="formato">
+        <mat-icon>{{ formats[b.format].icon }}</mat-icon> {{ formats[b.format].label }}
+      </span>
+
+      <h1>{{ b.title }}</h1>
+      <p class="autori">{{ authorsOf(b) }}</p>
+
+      @if (b.averageRating) {
+        <p class="voto">
+          <span class="stelle">{{ stars(b.averageRating) }}</span>
+          {{ b.averageRating.toFixed(1) }} · {{ b.reviewCount }} recensioni
+        </p>
+      } @else {
+        <p class="voto tenue">Ancora nessuna recensione</p>
+      }
+
+      <!-- prezzi e pulsanti -->
+      <div class="acquisto">
+        <div class="prezzi">
+          <div>
+            <span class="etichetta">Acquisto</span>
+            <span class="prezzo">{{ euro(b.purchasePrice) }}</span>
+          </div>
+          <div>
+            <span class="etichetta">Noleggio</span>
+            <span class="prezzo noleggio">{{ euro(b.rentalPrice) }}</span>
+          </div>
+        </div>
+
+        @if (b.available) {
+          @if (b.format === 'PHYSICAL' && b.availableCopies != null) {
+            <p class="disponibile">{{ b.availableCopies }} copie disponibili</p>
+          }
+          <div class="pulsanti">
+            <button mat-flat-button (click)="addToCart('PURCHASE')" [disabled]="busy() !== null">
+              <mat-icon>shopping_cart</mat-icon> Aggiungi al carrello
+            </button>
+            <button mat-stroked-button (click)="addToCart('RENTAL')" [disabled]="busy() !== null">
+              <mat-icon>event_repeat</mat-icon> Noleggia
+            </button>
+          </div>
+        } @else {
+          <p class="esaurito">Al momento non disponibile</p>
+        }
+      </div>
+
+      <!-- descrizione -->
+      @if (b.description) {
+        <h2>Descrizione</h2>
+        <p class="descrizione">{{ b.description }}</p>
+      }
+
+      <!-- scheda tecnica -->
+      <h2>Dettagli</h2>
+      <dl class="scheda">
+        <dt>Editore</dt>
+        <dd>{{ b.publisher }}</dd>
+
+        <dt>Pubblicazione</dt>
+        <dd>{{ date(b.publicationDate) }}</dd>
+
+        <dt>Lingua</dt>
+        <dd>{{ b.language.lang }}</dd>
+
+        <dt>Categoria</dt>
+        <dd>{{ b.category.name }}</dd>
+
+        @if (b.genres.length) {
+          <dt>Generi</dt>
+          <dd class="generi">
+            @for (g of b.genres; track g.id) {
+              <span class="chip">{{ g.name }}</span>
+            }
+          </dd>
+        }
+
+        @if (b.pageCount) {
+          <dt>Pagine</dt>
+          <dd>{{ b.pageCount }}</dd>
+        }
+
+        @if (b.durationMinutes) {
+          <dt>Durata</dt>
+          <dd>{{ duration(b.durationMinutes) }}</dd>
+        }
+
+        <dt>ISBN</dt>
+        <dd>{{ b.isbn }}</dd>
+      </dl>
+    </div>
+  </article>
+}
