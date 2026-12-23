@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { CartItem } from '../../shared/models/cart';
 import { CartService } from '../../core/services/cart-service';
-import { BookFormat } from '../../shared/folder/book';
+import { BookFormat } from '../../shared/models/book';
 import { BookService } from '../../core/services/book-service';
 
 @Component({
