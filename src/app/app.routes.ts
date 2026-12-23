@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard,guestGuard } from './core/guards/auth-guard';
+import { authGuard, guestGuard } from './core/guards/auth-guard';
 import { BookDetail } from './pages/book-detail/book-detail';
 import { BookList } from './pages/book-list/book-list';
 import { Cart } from './pages/cart/cart';

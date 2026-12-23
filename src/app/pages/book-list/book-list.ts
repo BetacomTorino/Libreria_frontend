@@ -25,7 +25,7 @@ import {
   CatalogFilter,
   CatalogSort,
   Page,
-} from '../../shared/folder/book';
+} from '../../shared/models/book';
 
 const FORMATS: { value: BookFormat; label: string; icon: string }[] = [
   { value: 'PHYSICAL', label: 'Cartaceo', icon: 'menu_book' },

@@ -1,0 +1,448 @@
+/* Centra la pagina e allinea il respiro laterale a book-list.css */
+:host {
+  display: block;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+}
+
+.loading-box {
+  padding: 40px 0;
+}
+
+.stato-errore {
+  text-align: center;
+  padding: 56px 16px;
+  color: #b3261e;
+}
+
+.stato-errore mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+}
+
+/* ==================== HERO BANNER PROFILO ==================== */
+.hero-card {
+  border-radius: 20px;
+  overflow: hidden;
+  background-color: var(--mat-sys-surface-container-lowest, #ffffff);
+  border: 1px solid var(--mat-sys-outline-variant, #d8dce6);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  margin-bottom: 24px;
+}
+
+/* Fascia superiore decorativa con gradiente blu e cerchi di luce discreti */
+.hero-cover {
+  height: 116px;
+  background:
+    radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(255, 255, 255, 0.16) 0%, transparent 40%),
+    linear-gradient(125deg, var(--mat-sys-primary, #005cbb) 0%, #1a3f8b 55%, #0f295c 100%);
+}
+
+.hero-body {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 0 28px 24px;
+  flex-wrap: wrap;
+}
+
+/* Avatar circolare a sbalzo: il margin-top negativo lo fa salire sopra il banner */
+.avatar {
+  width: 92px;
+  height: 92px;
+  margin-top: -46px;
+  border-radius: 50%;
+  border: 4px solid var(--mat-sys-surface-container-lowest, #ffffff);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, #2b6fd8, #0f3a8a);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 52, 128, 0.25);
+}
+
+.hero-identita {
+  flex: 1;
+  min-width: 220px;
+  padding-top: 12px;
+}
+
+.nome-riga {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nome-riga h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.ruolo-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--mat-sys-primary-container, #d8e2ff);
+  color: var(--mat-sys-on-primary-container, #001a41);
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.88rem;
+  color: var(--mat-sys-on-surface-variant, #44474e);
+}
+
+.meta-chip mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.btn-modifica {
+  margin-bottom: 4px;
+}
+
+/* ==================== LAYOUT A 2 COLONNE ==================== */
+.layout-grid {
+  display: grid;
+  /* Colonna principale elastica + colonna laterale da 330px */
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 24px;
+  align-items: start;
+}
+
+.col-principale,
+.col-laterale {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ==================== CARD GENERICHE ==================== */
+.panel-card {
+  padding: 22px;
+  border-radius: 16px;
+  background-color: var(--mat-sys-surface-container-lowest, #ffffff);
+  border: 1px solid var(--mat-sys-outline-variant, #e0e3eb);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.panel-header.compatto {
+  margin-bottom: 12px;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.panel-sub {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: var(--mat-sys-on-surface-variant, #5c6068);
+}
+
+/* Badge icona rotondo/quadrato morbido negli header delle card */
+.panel-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--mat-sys-primary-container, #d8e2ff);
+  color: var(--mat-sys-primary, #005cbb);
+}
+
+.panel-icon.autore-icon {
+  background-color: #e6f4ea;
+  color: #1e6b3a;
+}
+
+.panel-icon.sicurezza-icon {
+  background-color: #ede7f6;
+  color: #4a358e;
+}
+
+.panel-icon.danger-icon {
+  background-color: #ffdad6;
+  color: #b3261e;
+}
+
+/* ==================== GRIGLIA DATI PERSONALI ==================== */
+.dati-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.dato-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background-color: var(--mat-sys-surface-container-low, #f4f6fa);
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dato-item:hover {
+  border-color: var(--mat-sys-outline-variant, #d0d5e2);
+  background-color: #eef2f8;
+}
+
+.dato-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  color: var(--mat-sys-primary, #005cbb);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.dato-icon mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.dato-testo {
+  min-width: 0;
+}
+
+.dato-testo dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mat-sys-on-surface-variant, #626770);
+}
+
+.dato-testo dd {
+  margin: 2px 0 0;
+  font-size: 0.96rem;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.dato-testo dd.vuoto {
+  font-style: italic;
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+/* "1 / -1" fa estendere l'elemento dalla prima all'ultima colonna della griglia */
+.span-2 {
+  grid-column: 1 / -1;
+}
+
+/* ==================== SCORCIATOIE RAPIDE ==================== */
+.quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  background-color: var(--mat-sys-surface-container-low, #f4f6fa);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.quick-link:hover {
+  background-color: var(--mat-sys-primary-container, #e1e9ff);
+  transform: translateX(3px);
+}
+
+.ql-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  color: var(--mat-sys-primary, #005cbb);
+}
+
+.ql-testo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.ql-testo strong {
+  font-size: 0.93rem;
+}
+
+.ql-testo small {
+  font-size: 0.78rem;
+  color: var(--mat-sys-on-surface-variant, #5c6068);
+}
+
+.ql-arrow {
+  opacity: 0.5;
+}
+
+/* ==================== RICHIESTA AUTORE ==================== */
+.lista-richieste {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.richiesta-item {
+  padding: 14px;
+  border-radius: 12px;
+  background-color: var(--mat-sys-surface-container-low, #f6f7fb);
+  border: 1px solid var(--mat-sys-outline-variant, #d8dce6);
+}
+
+.richiesta-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--mat-sys-primary-container, #d8e2ff);
+  color: var(--mat-sys-on-primary-container, #001a41);
+}
+
+.status-pill.approvata {
+  background-color: #d7f2df;
+  color: #154d29;
+}
+
+.status-pill.rifiutata {
+  background-color: #ffdad6;
+  color: #410002;
+}
+
+.richiesta-data,
+.richiesta-meta {
+  font-size: 0.84rem;
+  color: var(--mat-sys-on-surface-variant, #5c6068);
+}
+
+/* white-space: pre-line mantiene gli "a capo" inseriti dall'utente */
+.bio {
+  margin: 8px 0 12px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.divisore {
+  margin: 18px 0;
+}
+
+.col-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.azioni {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* ==================== PULSANTI E ZONA SENSIBILE ==================== */
+.btn-full {
+  width: 100%;
+}
+
+.danger-card {
+  border-color: #f2b8b5;
+  background-color: #fffafa;
+}
+
+.danger-note {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--mat-sys-on-surface-variant, #5a4343);
+}
+
+.danger-note a {
+  color: #b3261e;
+  font-weight: 500;
+}
+
+.errore {
+  color: #b3261e;
+  font-weight: 500;
+  margin: 0 0 12px;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 880px) {
+  .layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  :host {
+    padding: 16px 16px 40px;
+  }
+
+  .hero-body {
+    padding: 0 18px 20px;
+  }
+
+  .dati-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-modifica {
+    width: 100%;
+  }
+}

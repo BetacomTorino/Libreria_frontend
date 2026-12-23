@@ -1,0 +1,96 @@
+<!-- mat-dialog-title applica lo stile standard Material al titolo della modale -->
+<h2 mat-dialog-title>Modifica dati personali</h2>
+
+<!-- [formGroup] collega il form HTML al FormGroup TS; (ngSubmit) gestisce l'invio -->
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="dialog-content">
+    @if (errorMsg()) {
+      <!-- role="alert" fa annunciare subito l'errore agli screen reader -->
+      <p class="errore" role="alert">{{ errorMsg() }}</p>
+    }
+
+    <div class="grid-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Username</mat-label>
+        <input matInput formControlName="username" autocomplete="username" />
+        @if (form.controls.username.hasError('required')) {
+          <mat-error>Username obbligatorio.</mat-error>
+        } @else if (form.controls.username.hasError('minlength')) {
+          <mat-error>Minimo 3 caratteri.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="email" />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>Email obbligatoria.</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>Inserisci un'email valida.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="firstName" autocomplete="given-name" />
+        @if (form.controls.firstName.hasError('required')) {
+          <mat-error>Nome obbligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Cognome</mat-label>
+        <input matInput formControlName="lastName" autocomplete="family-name" />
+        @if (form.controls.lastName.hasError('required')) {
+          <mat-error>Cognome obbligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Telefono</mat-label>
+        <input matInput formControlName="phone" autocomplete="tel" />
+        @if (form.controls.phone.hasError('pattern')) {
+          <mat-error>Formato non valido (6–20 cifre).</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- span-2 occupa entrambe le colonne della griglia -->
+      <mat-form-field appearance="outline" class="span-2">
+        <mat-label>Via / Piazza e numero civico</mat-label>
+        <input matInput formControlName="street" autocomplete="street-address" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Città</mat-label>
+        <input matInput formControlName="city" autocomplete="address-level2" />
+      </mat-form-field>
+
+      <div class="zip-prov">
+        <mat-form-field appearance="outline">
+          <mat-label>CAP</mat-label>
+          <input matInput formControlName="zipCode" maxlength="5" inputmode="numeric" />
+          @if (form.controls.zipCode.hasError('pattern')) {
+            <mat-error>5 cifre richieste.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Provincia</mat-label>
+          <input matInput formControlName="province" maxlength="2" placeholder="TO" />
+          @if (form.controls.province.hasError('pattern')) {
+            <mat-error>2 lettere.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <!-- mat-dialog-actions allinea automaticamente i pulsanti in basso a destra -->
+  <mat-dialog-actions align="end">
+    <!-- mat-dialog-close chiude la dialog senza restituire alcun valore (undefined) -->
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">Annulla</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Salvataggio...' : 'Salva modifiche' }}
+    </button>
+  </mat-dialog-actions>
+</form>

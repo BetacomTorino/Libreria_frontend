@@ -22,60 +22,80 @@ import {
   User,
 } from '../../shared/models/auth';
 
+// Chiave usata in localStorage per salvare il token JWT di accesso tra un refresh e l'altro.
 const ACCESS_TOKEN_KEY = 'libreria_access_token';
 
+// Servizio singleton (disponibile in tutta l'app) che gestisce autenticazione, token e utente loggato.
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  // inject() è la sintassi moderna di Angular per la Dependency Injection (alternativa al costruttore).
   private readonly http = inject(HttpClient);
+  // PLATFORM_ID serve perché il progetto ha SSR: ci fa capire se il codice gira nel browser o su Node.js.
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
+  // Signal privati scrivibili: solo questo servizio può modificarli con .set(...).
   private readonly _currentUser = signal<User | null>(null);
   private readonly _accessToken = signal<string | null>(null);
   private readonly _isLoadingUser = signal(false);
 
+  // Versioni pubbliche in sola lettura (asReadonly()): i componenti possono leggerle ma non sovrascriverle.
   readonly currentUser = this._currentUser.asReadonly();
   readonly accessToken = this._accessToken.asReadonly();
   readonly isLoadingUser = this._isLoadingUser.asReadonly();
+
+  // computed(): signal derivati che si aggiornano da soli quando cambiano _accessToken o _currentUser.
+  // "!!" converte un valore (stringa/oggetto o null) in booleano puro (true/false).
   readonly isAuthenticated = computed(
     () => !!this._accessToken() && !!this._currentUser(),
   );
   readonly isAdmin = computed(() => this._currentUser()?.role === 'ADMIN');
   readonly isAuthor = computed(() => {
+    // Optional chaining (?.): se _currentUser() è null restituisce undefined senza lanciare errori.
     const role = this._currentUser()?.role;
     return role === 'AUTHOR' || role === 'ADMIN';
   });
 
+  // Memorizza una chiamata di refresh in corso così più richieste 401 simultanee condividono lo stesso refresh.
   private refreshInFlight$: Observable<LoginResponse> | null = null;
 
   constructor() {
+    // Accede a localStorage solo nel browser (sul server SSR non esiste).
     if (this.isBrowser) {
       const savedToken = this.readTokenFromStorage();
       if (savedToken) {
         this._accessToken.set(savedToken);
-        this.restoreSession();
+        // dopo il costruttore: l'interceptor ha bisogno di AuthService gia' creato
+        queueMicrotask(() => this.restoreSession());
       }
     }
   }
 
+  // POST /api/auth/register -> registra un nuovo utente e restituisce l'oggetto User creato.
   register(req: RegisterRequest): Observable<User> {
     return this.http.post<User>(`${API_BASE_URL}/auth/register`, req);
   }
 
+  // POST /api/auth/login -> salva l'accessToken e subito dopo carica i dati dell'utente via /auth/me.
+  // withCredentials: true permette di inviare e ricevere il cookie HttpOnly del refresh token.
   login(req: LoginRequest): Observable<User> {
     return this.http
       .post<LoginResponse>(`${API_BASE_URL}/auth/login`, req, {
         withCredentials: true,
       })
       .pipe(
+        // tap(): esegue un effetto collaterale (salvare il token) senza alterare il valore nello stream RxJS.
         tap((res) => {
           this.setAccessToken(res.accessToken);
         }),
+        // switchMap(): dopo il login concatena la seconda chiamata HTTP (fetchMe) restituendone il risultato.
         switchMap(() => this.fetchMe()),
       );
   }
 
+  // POST /api/auth/refresh -> rinnova l'accessToken usando il cookie di refresh.
   refreshToken(): Observable<LoginResponse> {
+    // Se un refresh è già partito, riusa lo stesso Observable invece di fare chiamate duplicate.
     if (this.refreshInFlight$) {
       return this.refreshInFlight$;
     }
@@ -90,15 +110,18 @@ export class AuthService {
         tap((res) => {
           this.setAccessToken(res.accessToken);
         }),
+        // finalize(): si esegue sempre a fine chiamata (successo o errore) e libera il flag refreshInFlight$.
         finalize(() => {
           this.refreshInFlight$ = null;
         }),
+        // shareReplay(1): condivide la stessa risposta tra tutti i subscriber agganciati in parallelo.
         shareReplay(1),
       );
 
     return this.refreshInFlight$;
   }
 
+  // GET /api/auth/me -> legge dal backend i dati aggiornati dell'utente e li salva nel signal privato.
   fetchMe(): Observable<User> {
     return this.http.get<User>(`${API_BASE_URL}/auth/me`).pipe(
       tap((user) => {
@@ -107,6 +130,13 @@ export class AuthService {
     );
   }
 
+  // Aggiorna il signal privato _currentUser dopo una modifica del profilo,
+  // così la navbar e gli altri componenti riflettono subito i nuovi dati.
+  setCurrentUser(user: User): void {
+    this._currentUser.set(user);
+  }
+
+  // POST /api/auth/logout -> invalida il refresh token lato server e pulisce sempre la sessione locale.
   logout(): Observable<void> {
     return this.http
       .post<void>(
@@ -116,6 +146,7 @@ export class AuthService {
       )
       .pipe(
         map(() => undefined),
+        // Anche se la chiamata al backend fallisce, completa lo stream senza errore per fare comunque logout locale.
         catchError(() => of(undefined)),
         finalize(() => {
           this.clearSession();
@@ -123,6 +154,7 @@ export class AuthService {
       );
   }
 
+  // Azzeramento completo dello stato utente e del token in memoria e in localStorage.
   clearSession(): void {
     this._accessToken.set(null);
     this._currentUser.set(null);
@@ -135,14 +167,18 @@ export class AuthService {
     }
   }
 
+  // Converte un errore HTTP del backend (stringa, { text } o ApiErrorResponse) in un oggetto pronto per la UI.
   parseAuthError(err: unknown): ParsedAuthError {
     const fallbackMessage = 'Si è verificato un errore imprevisto. Riprova.';
+    // Record<string, string>: dizionario chiave-valore per associare errori specifici ai campi del form.
     const fieldErrors: Record<string, string> = {};
 
+    // Type guard "instanceof": restringe il tipo da unknown a HttpErrorResponse.
     if (!(err instanceof HttpErrorResponse)) {
       return { message: fallbackMessage, fieldErrors };
     }
 
+    // status === 0 indica di solito backend spento, URL errato o errore di rete/CORS.
     if (err.status === 0) {
       return {
         message:
@@ -171,6 +207,7 @@ export class AuthService {
     }
 
     if (typeof rawError === 'object' && rawError !== null) {
+      // Partial<T>: rende opzionali tutte le proprietà di ApiErrorResponse per lettura sicura.
       const apiErr = rawError as Partial<ApiErrorResponse>;
       if (Array.isArray(apiErr.fieldErrors)) {
         for (const fe of apiErr.fieldErrors) {
@@ -200,6 +237,7 @@ export class AuthService {
     return { message: fallbackMessage, fieldErrors };
   }
 
+  // Traduce i codici di errore del backend in messaggi italiani leggibili dall'utente.
   private mapBackendCode(
     rawCode: string,
     fieldErrors: Record<string, string>,
@@ -235,6 +273,7 @@ export class AuthService {
     }
   }
 
+  // Ripristina la sessione all'avvio dell'app: prova /auth/me, e se riceve 401 tenta un refresh automatico.
   private restoreSession(): void {
     this._isLoadingUser.set(true);
     this.fetchMe()
@@ -243,6 +282,7 @@ export class AuthService {
           if (err instanceof HttpErrorResponse && err.status === 401) {
             return this.refreshToken().pipe(switchMap(() => this.fetchMe()));
           }
+          // throwError(): rilancia l'errore al catchError successivo.
           return throwError(() => err);
         }),
         catchError(() => {
@@ -256,6 +296,7 @@ export class AuthService {
       .subscribe();
   }
 
+  // Aggiorna il token sia nel signal reattivo sia in localStorage (se siamo nel browser).
   private setAccessToken(token: string): void {
     this._accessToken.set(token);
     if (this.isBrowser) {
@@ -267,6 +308,7 @@ export class AuthService {
     }
   }
 
+  // Legge in sicurezza il token salvato in localStorage (restituisce null se non disponibile).
   private readTokenFromStorage(): string | null {
     try {
       return localStorage.getItem(ACCESS_TOKEN_KEY);

@@ -1,0 +1,17 @@
+/* Allinea verticalmente icona di avviso e titolo della dialog */
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.messaggio {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.assistenza {
+  margin: 0;
+  font-size: 0.92rem;
+  opacity: 0.85;
+}
