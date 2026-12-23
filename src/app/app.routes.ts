@@ -10,8 +10,8 @@ export const routes: Routes = [
   { path: '', component: Home },
   { path: 'books', component: BookList },
   { path: 'books/:id', component: BookDetail },
-  { path: 'cart', component: Cart },
-  {path: 'cart',component:Cart, canActivate: [authGuard]},
+  { path: 'cart', component: Cart, canActivate: [authGuard] },
+  
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),

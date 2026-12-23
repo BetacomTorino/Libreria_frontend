@@ -53,7 +53,8 @@ export class AuthService {
       const savedToken = this.readTokenFromStorage();
       if (savedToken) {
         this._accessToken.set(savedToken);
-        this.restoreSession();
+        // dopo il costruttore: l'interceptor ha bisogno di AuthService gia' creato
+        queueMicrotask(() => this.restoreSession());
       }
     }
   }
