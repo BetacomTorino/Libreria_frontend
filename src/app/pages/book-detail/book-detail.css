@@ -1,0 +1,159 @@
+.indietro {
+  margin-bottom: 16px;
+}
+
+.messaggio {
+  text-align: center;
+  padding: 48px 16px;
+}
+.messaggio mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  opacity: 0.5;
+}
+
+.dettaglio {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.copertina {
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--mat-sys-surface-container, #eeeef3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  position: sticky;
+  top: 88px;
+}
+.copertina img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.copertina mat-icon {
+  font-size: 72px;
+  width: 72px;
+  height: 72px;
+  opacity: 0.4;
+}
+
+.formato {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  padding: 4px 10px;
+  border-radius: 16px;
+  background-color: var(--mat-sys-surface-container-high, #e7e8ee);
+}
+.formato mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+h1 {
+  margin: 12px 0 4px;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+.autori {
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+}
+.voto {
+  margin: 0 0 24px;
+}
+.stelle {
+  color: #e0a100;
+  letter-spacing: 2px;
+}
+.tenue {
+  opacity: 0.6;
+}
+
+.acquisto {
+  padding: 20px;
+  border: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+.prezzi {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 12px;
+}
+.etichetta {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+.prezzo {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+.prezzo.noleggio {
+  font-size: 1.2rem;
+}
+.disponibile {
+  color: #2e7d32;
+  margin: 0 0 12px;
+}
+.esaurito {
+  color: #b3261e;
+  font-weight: 600;
+  margin: 0;
+}
+.pulsanti {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.descrizione {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+.scheda {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+.scheda dt {
+  opacity: 0.7;
+}
+.scheda dd {
+  margin: 0;
+}
+.generi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  font-size: 0.8rem;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background-color: var(--mat-sys-surface-container-high, #e7e8ee);
+}
+
+/* su schermi stretti la copertina va sopra */
+@media (max-width: 800px) {
+  .dettaglio {
+    grid-template-columns: 1fr;
+  }
+  .copertina {
+    position: static;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+}

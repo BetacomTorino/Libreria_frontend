@@ -4,7 +4,8 @@
   <span class="spazio"></span>
 
   <a mat-icon-button routerLink="/cart" aria-label="Carrello">
-    <mat-icon>shopping_cart</mat-icon>
+    <mat-icon [matBadge]="cart.count()"  [matBadgeHidden]="cart.count() === 0"
+           matBadgeSize="small" matBadgeColor="warn">shopping_cart</mat-icon>
   </a>
 
   @if (auth.isAuthenticated()) {
