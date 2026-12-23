@@ -18,8 +18,8 @@
       @for (item of cart.items(); track item.id) {
         <div class="riga">
           <div class="copertina">
-            @if (item.coverPath) {
-              <img [src]="item.coverPath" [alt]="item.bookTitle">
+            @if (bookService.coverUrl(item); as src) {
+              <img [src]="src" [alt]="item.bookTitle">
             } @else {
               <mat-icon>menu_book</mat-icon>
             }
