@@ -1,4 +1,4 @@
-import { BookFormat } from "../folder/book";
+import { BookFormat } from "./book";
 
 export type ItemType= 'PURCHASE' | 'RENTAL';
 export interface CartItem{

@@ -1,0 +1,37 @@
+/* Spaziatura verticale interna per non far tagliare le label outline di Material */
+.dialog-content {
+  padding-top: 8px;
+}
+
+.errore {
+  color: #b3261e;
+  font-weight: 500;
+  margin: 0 0 12px;
+}
+
+/* Griglia a due colonne uguali */
+.grid-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  min-width: min(560px, 80vw);
+}
+
+/* "1 / -1" estende il campo su tutta la larghezza della griglia */
+.span-2 {
+  grid-column: 1 / -1;
+}
+
+.zip-prov {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Breakpoint mobile: una sola colonna */
+@media (max-width: 600px) {
+  .grid-form {
+    grid-template-columns: 1fr;
+    min-width: auto;
+  }
+}

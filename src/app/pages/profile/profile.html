@@ -1,0 +1,317 @@
+@if (loading()) {
+  <div class="loading-box">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  </div>
+} @else if (profileError() && !user()) {
+  <div class="stato-errore" role="alert">
+    <mat-icon aria-hidden="true">error_outline</mat-icon>
+    <p>{{ profileError() }}</p>
+  </div>
+} @else if (user(); as u) {
+  <!-- ==================== HERO BANNER PROFILO ==================== -->
+  <section class="hero-card" aria-label="Intestazione profilo">
+    <!-- Fascia superiore decorativa sui toni azure/blu del tema -->
+    <div class="hero-cover" aria-hidden="true"></div>
+
+    <div class="hero-body">
+      <!-- Avatar circolare a sbalzo sul banner con le iniziali -->
+      <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+
+      <div class="hero-identita">
+        <div class="nome-riga">
+          <h1>{{ u.firstName }} {{ u.lastName }}</h1>
+          <span class="ruolo-badge">{{ u.role }}</span>
+        </div>
+
+        <div class="hero-meta">
+          <span class="meta-chip">
+            <mat-icon aria-hidden="true">alternate_email</mat-icon>
+            {{ u.username }}
+          </span>
+          <span class="meta-chip">
+            <mat-icon aria-hidden="true">calendar_today</mat-icon>
+            Membro dal {{ u.createdAt | date:'dd/MM/yyyy' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Pulsante principale che apre EditProfileDialog -->
+      <button mat-flat-button type="button" class="btn-modifica" (click)="openEditDialog()">
+        <mat-icon aria-hidden="true">edit</mat-icon>
+        <span>Modifica dati</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== GRIGLIA A 2 COLONNE ==================== -->
+  <div class="layout-grid">
+    <!-- ---------- COLONNA PRINCIPALE (SINISTRA) ---------- -->
+    <div class="col-principale">
+      <!-- Card dati personali in sola lettura -->
+      <mat-card class="panel-card">
+        <div class="panel-header">
+          <div class="panel-icon" aria-hidden="true">
+            <mat-icon>person</mat-icon>
+          </div>
+          <div>
+            <h2>Informazioni personali</h2>
+            <p class="panel-sub">I recapiti associati al tuo account e alla spedizione.</p>
+          </div>
+        </div>
+
+        <dl class="dati-grid">
+          <div class="dato-item">
+            <span class="dato-icon" aria-hidden="true">
+              <mat-icon>email</mat-icon>
+            </span>
+            <div class="dato-testo">
+              <dt>Email</dt>
+              <dd>{{ u.email }}</dd>
+            </div>
+          </div>
+
+          <div class="dato-item">
+            <span class="dato-icon" aria-hidden="true">
+              <mat-icon>badge</mat-icon>
+            </span>
+            <div class="dato-testo">
+              <dt>Username</dt>
+              <dd>{{ u.username }}</dd>
+            </div>
+          </div>
+
+          <div class="dato-item">
+            <span class="dato-icon" aria-hidden="true">
+              <mat-icon>phone</mat-icon>
+            </span>
+            <div class="dato-testo">
+              <dt>Telefono</dt>
+              <dd [class.vuoto]="!u.phone">{{ u.phone || 'Non inserito' }}</dd>
+            </div>
+          </div>
+
+          <div class="dato-item">
+            <span class="dato-icon" aria-hidden="true">
+              <mat-icon>verified_user</mat-icon>
+            </span>
+            <div class="dato-testo">
+              <dt>Stato account</dt>
+              <dd>{{ u.status === 'ACTIVE' ? 'Attivo' : u.status }}</dd>
+            </div>
+          </div>
+
+          <!-- span-2 fa estendere l'indirizzo su entrambe le colonne -->
+          <div class="dato-item span-2">
+            <span class="dato-icon" aria-hidden="true">
+              <mat-icon>location_on</mat-icon>
+            </span>
+            <div class="dato-testo">
+              <dt>Indirizzo di spedizione</dt>
+              <dd [class.vuoto]="!formattedAddress()">
+                {{ formattedAddress() || 'Non inserito — clicca su "Modifica dati" per aggiungerlo.' }}
+              </dd>
+            </div>
+          </div>
+        </dl>
+      </mat-card>
+
+      <!-- Card Diventa autore (visibile solo al ruolo USER) -->
+      @if (isStandardUser()) {
+        <mat-card class="panel-card autore-card">
+          <div class="panel-header">
+            <div class="panel-icon autore-icon" aria-hidden="true">
+              <mat-icon>auto_stories</mat-icon>
+            </div>
+            <div>
+              <h2>Diventa autore</h2>
+              <p class="panel-sub">
+                Richiedi un profilo autore per pubblicare e gestire i tuoi libri nel catalogo.
+              </p>
+            </div>
+          </div>
+
+          @if (requestError()) {
+            <p class="errore" role="alert">{{ requestError() }}</p>
+          }
+
+          @if (authorRequests().length > 0) {
+            <div class="lista-richieste">
+              @for (req of authorRequests(); track req.id) {
+                <div class="richiesta-item">
+                  <div class="richiesta-header">
+                    <span
+                      class="status-pill"
+                      [class.approvata]="req.status === 'APPROVED'"
+                      [class.rifiutata]="req.status === 'REJECTED'"
+                    >
+                      {{ requestStatusLabel[req.status] }}
+                    </span>
+                    <span class="richiesta-data">{{ req.createdAt | date:'dd/MM/yyyy' }}</span>
+                  </div>
+                  @if (req.claimedAuthorName) {
+                    <div class="richiesta-meta">
+                      Scheda autore indicata: <strong>{{ req.claimedAuthorName }}</strong>
+                    </div>
+                  }
+                  <p class="bio">{{ req.biography }}</p>
+                  @if (req.rejectionReason) {
+                    <p class="errore">Motivo rifiuto: {{ req.rejectionReason }}</p>
+                  }
+                  @if (req.status === 'PENDING') {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [disabled]="withdrawingId() === req.id"
+                      (click)="withdrawRequest(req)"
+                    >
+                      {{ withdrawingId() === req.id ? 'Ritiro...' : 'Ritira richiesta' }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+            @if (!hasPendingRequest()) {
+              <mat-divider class="divisore"></mat-divider>
+            }
+          }
+
+          @if (!hasPendingRequest()) {
+            <form [formGroup]="authorRequestForm" (ngSubmit)="submitAuthorRequest()" class="col-form">
+              @if (authors().length > 0) {
+                <mat-form-field appearance="outline">
+                  <mat-label>Scheda autore esistente (facoltativo)</mat-label>
+                  <mat-select formControlName="claimedAuthorId">
+                    <mat-option [value]="null">Nessuna (crea nuova scheda)</mat-option>
+                    @for (a of authors(); track a.id) {
+                      <mat-option [value]="a.id">{{ a.firstName }} {{ a.lastName }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
+
+              <mat-form-field appearance="outline">
+                <mat-label>La tua biografia</mat-label>
+                <textarea
+                  matInput
+                  rows="3"
+                  formControlName="biography"
+                  maxlength="2000"
+                  placeholder="Racconta brevemente chi sei e cosa scrivi..."
+                ></textarea>
+                @if (authorRequestForm.controls.biography.hasError('required') && authorRequestForm.controls.biography.touched) {
+                  <mat-error>Inserisci una biografia.</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="azioni">
+                <button mat-flat-button type="submit" [disabled]="submittingRequest()">
+                  <mat-icon aria-hidden="true">send</mat-icon>
+                  <span>{{ submittingRequest() ? 'Invio...' : 'Invia richiesta autore' }}</span>
+                </button>
+              </div>
+            </form>
+          }
+        </mat-card>
+      }
+    </div>
+
+    <!-- ---------- COLONNA LATERALE (DESTRA) ---------- -->
+    <aside class="col-laterale">
+      <!-- Scorciatoie rapide verso le altre aree personali -->
+      <mat-card class="panel-card">
+        <div class="panel-header compatto">
+          <h2>Accesso rapido</h2>
+        </div>
+
+        <nav class="quick-links" aria-label="Collegamenti rapidi account">
+          <a routerLink="/library" class="quick-link">
+            <span class="ql-icon" aria-hidden="true">
+              <mat-icon>local_library</mat-icon>
+            </span>
+            <span class="ql-testo">
+              <strong>La mia libreria</strong>
+              <small>Ebook, audiolibri e noleggi</small>
+            </span>
+            <mat-icon class="ql-arrow" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+
+          <a routerLink="/orders" class="quick-link">
+            <span class="ql-icon" aria-hidden="true">
+              <mat-icon>receipt_long</mat-icon>
+            </span>
+            <span class="ql-testo">
+              <strong>I miei ordini</strong>
+              <small>Storico acquisti e spedizioni</small>
+            </span>
+            <mat-icon class="ql-arrow" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+
+          <a routerLink="/cart" class="quick-link">
+            <span class="ql-icon" aria-hidden="true">
+              <mat-icon>shopping_cart</mat-icon>
+            </span>
+            <span class="ql-testo">
+              <strong>Il mio carrello</strong>
+              <small>Completa i tuoi acquisti</small>
+            </span>
+            <mat-icon class="ql-arrow" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </nav>
+      </mat-card>
+
+      <!-- Card Sicurezza e password (apre ChangePasswordDialog) -->
+      <mat-card class="panel-card">
+        <div class="panel-header">
+          <div class="panel-icon sicurezza-icon" aria-hidden="true">
+            <mat-icon>shield</mat-icon>
+          </div>
+          <div>
+            <h2>Sicurezza</h2>
+            <p class="panel-sub">Proteggi l'accesso al tuo account.</p>
+          </div>
+        </div>
+
+        <button
+          mat-stroked-button
+          type="button"
+          class="btn-full"
+          (click)="openChangePasswordDialog()"
+        >
+          <mat-icon aria-hidden="true">lock_reset</mat-icon>
+          <span>Cambia password</span>
+        </button>
+      </mat-card>
+
+      <!-- Card Eliminazione account (apre DeleteAccountDialog) -->
+      <mat-card class="panel-card danger-card">
+        <div class="panel-header">
+          <div class="panel-icon danger-icon" aria-hidden="true">
+            <mat-icon>warning_amber</mat-icon>
+          </div>
+          <div>
+            <h2>Elimina account</h2>
+            <p class="panel-sub">Zona sensibile dell'account.</p>
+          </div>
+        </div>
+
+        <p class="danger-note">
+          Hai <strong>15 giorni</strong> per recuperare l'account scrivendo a
+          <a href="mailto:assistenza@gmail.it">assistenza&#64;gmail.it</a>, dopodiché sarà
+          rimosso definitivamente.
+        </p>
+
+        <button
+          mat-stroked-button
+          color="warn"
+          type="button"
+          class="btn-full btn-danger"
+          [disabled]="deletingAccount()"
+          (click)="openDeleteDialog()"
+        >
+          <mat-icon aria-hidden="true">delete_forever</mat-icon>
+          <span>{{ deletingAccount() ? 'Eliminazione...' : 'Elimina il mio account' }}</span>
+        </button>
+      </mat-card>
+    </aside>
+  </div>
+}

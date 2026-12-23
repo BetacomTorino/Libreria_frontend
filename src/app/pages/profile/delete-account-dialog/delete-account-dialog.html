@@ -1,0 +1,24 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon color="warn" aria-hidden="true">warning</mat-icon>
+  <span>Conferma eliminazione account</span>
+</h2>
+
+<mat-dialog-content>
+  <p class="messaggio">
+    Il tuo account verrà eliminato. Hai <strong>15 giorni</strong> per recuperarlo, altrimenti
+    verrà eliminato definitivamente.
+  </p>
+  <p class="assistenza">
+    Per il recupero contatta
+    <a href="mailto:assistenza@gmail.it">assistenza&#64;gmail.it</a>.
+  </p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <!-- mat-dialog-close senza valore chiude restituendo undefined -->
+  <button mat-button type="button" mat-dialog-close>Annulla</button>
+  <!-- [mat-dialog-close]="true" chiude restituendo il booleano true ad afterClosed() -->
+  <button mat-flat-button color="warn" type="button" [mat-dialog-close]="true">
+    Conferma eliminazione
+  </button>
+</mat-dialog-actions>

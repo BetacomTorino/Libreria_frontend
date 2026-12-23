@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
-import { Category, Genre, Language } from '../../shared/folder/book';
+import { Category, Genre, Language } from '../../shared/models/book';
 
 @Injectable({ providedIn: 'root' })
 export class LookupService {

@@ -3,8 +3,16 @@
   <a mat-button routerLink="/books" routerLinkActive="attivo">Catalogo</a>
   <span class="spazio"></span>
 
-  <a mat-icon-button routerLink="/cart" aria-label="Carrello">
-    <mat-icon>shopping_cart</mat-icon>
+  <a
+    mat-icon-button
+    routerLink="/cart"
+    [attr.aria-label]="cart.count() > 0 ? 'Carrello (' + cart.count() + ' articoli)' : 'Carrello'"
+    [matBadge]="cart.count()"
+    [matBadgeHidden]="cart.count() === 0"
+    matBadgeColor="accent"
+    matBadgeSize="small"
+  >
+    <mat-icon aria-hidden="true">shopping_cart</mat-icon>
   </a>
 
   @if (auth.isAuthenticated()) {
@@ -26,6 +34,19 @@
         </div>
         <mat-divider></mat-divider>
       }
+      <a mat-menu-item routerLink="/profile">
+        <mat-icon aria-hidden="true">person</mat-icon>
+        <span>Profilo</span>
+      </a>
+      <a mat-menu-item routerLink="/library">
+        <mat-icon aria-hidden="true">local_library</mat-icon>
+        <span>La mia libreria</span>
+      </a>
+      <a mat-menu-item routerLink="/orders">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        <span>I miei ordini</span>
+      </a>
+      <mat-divider></mat-divider>
       <button mat-menu-item type="button" (click)="onLogout()">
         <mat-icon aria-hidden="true">logout</mat-icon>
         <span>Esci</span>
