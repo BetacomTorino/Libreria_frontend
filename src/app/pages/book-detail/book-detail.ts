@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Book, BookFormat } from '../../shared/folder/book';
+import { Book, BookFormat } from '../../shared/models/book';
 import { ActivatedRoute, RouterLink,Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
