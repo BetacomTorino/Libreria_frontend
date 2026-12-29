@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards/auth-guard';
+import { authGuard, guestGuard, roleGuard } from './core/guards/auth-guard';
 import { BookDetail } from './pages/book-detail/book-detail';
 import { BookList } from './pages/book-list/book-list';
 import { Cart } from './pages/cart/cart';
@@ -10,8 +10,27 @@ export const routes: Routes = [
   { path: '', component: Home },
   { path: 'books', component: BookList },
   { path: 'books/:id', component: BookDetail },
-  {path: 'cart',component:Cart, canActivate: [authGuard]},
-  { path: 'books/:id', component: BookDetail },
+  { path: 'cart', component: Cart, canActivate: [authGuard] },
+  {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
+    canActivate: [authGuard],
+  },
+  {
+    // il controllo sul ruolo vale per tutte le pagine in children
+    path: 'admin',
+    loadComponent: () =>
+      import('./pages/admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
+    canActivate: [roleGuard('ADMIN')],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'approvals' },
+      {
+        path: 'approvals',
+        loadComponent: () =>
+          import('./pages/admin/book-approval/book-approval').then((m) => m.BookApproval),
+      },
+    ],
+  },
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),

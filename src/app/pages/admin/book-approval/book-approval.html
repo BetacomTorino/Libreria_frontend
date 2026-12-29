@@ -1,0 +1,78 @@
+<h1>Libri da approvare</h1>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (error()) {
+  <p class="errore" role="alert">{{ error() }}</p>
+} @else if (!loading() && books().length === 0) {
+  <div class="vuoto">
+    <mat-icon>task_alt</mat-icon>
+    <p>Nessun libro in attesa di approvazione.</p>
+  </div>
+}
+
+@for (book of books(); track book.id) {
+  <mat-card appearance="outlined" class="libro">
+    <div class="copertina">
+      @if (bookService.coverUrl(book); as url) {
+        <img [src]="url" [alt]="'Copertina di ' + book.title" />
+      } @else {
+        <mat-icon>menu_book</mat-icon>
+      }
+    </div>
+
+    <div>
+      <h2>{{ book.title }}</h2>
+      <p class="autori">{{ authorsOf(book) }}</p>
+      <p>{{ book.description }}</p>
+
+      <dl>
+        <dt>Formato</dt>
+        <dd>{{ formatLabel[book.format] }}</dd>
+        <dt>ISBN</dt>
+        <dd>{{ book.isbn }}</dd>
+        <dt>Editore</dt>
+        <dd>{{ book.publisher }}, {{ book.publicationDate | date: 'dd/MM/yyyy' }}</dd>
+        <dt>Categoria</dt>
+        <dd>{{ book.category.name }}</dd>
+        <dt>Lingua</dt>
+        <dd>{{ book.language.lang }}</dd>
+        <dt>Prezzi</dt>
+        <dd>
+          acquisto {{ book.purchasePrice | currency: 'EUR' }}, noleggio
+          {{ book.rentalPrice | currency: 'EUR' }}
+        </dd>
+        @if (book.format === 'PHYSICAL') {
+          <dt>Copie</dt>
+          <dd>{{ book.availableCopies }}</dd>
+        }
+      </dl>
+
+      <div class="azioni">
+        <button mat-flat-button [disabled]="busyId() === book.id" (click)="approve(book)">
+          <mat-icon>check</mat-icon> Approva
+        </button>
+        <button mat-stroked-button [disabled]="busyId() === book.id" (click)="reject(book)">
+          <mat-icon>close</mat-icon> Rifiuta
+        </button>
+        @if (book.hasFile) {
+          <button mat-button [disabled]="busyId() === book.id" (click)="openFile(book)">
+            <mat-icon>open_in_new</mat-icon> Apri il file
+          </button>
+        }
+      </div>
+    </div>
+  </mat-card>
+}
+
+@if (total() > pageSize) {
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize"
+    [hidePageSize]="true"
+    (page)="load($event.pageIndex)"
+  />
+}

@@ -27,6 +27,12 @@
         </div>
         <mat-divider></mat-divider>
       }
+       @if (auth.isAdmin()) {
+        <a mat-menu-item routerLink="/admin">
+          <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+          <span>Area admin</span>
+        </a>
+      }
       <a mat-menu-item routerLink="/profile">
         <mat-icon aria-hidden="true">person</mat-icon>
         <span>Profilo</span>
