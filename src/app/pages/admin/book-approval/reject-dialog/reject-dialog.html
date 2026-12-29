@@ -1,0 +1,18 @@
+<h2 mat-dialog-title>Rifiuta «{{ title }}»</h2>
+
+<mat-dialog-content>
+  <p>L'autore leggerà il motivo, potrà correggere il libro e inviarlo di nuovo.</p>
+  <mat-form-field appearance="outline" style="width: 100%">
+    <mat-label>Motivo del rifiuto</mat-label>
+    <textarea matInput rows="4" maxlength="1000" [formControl]="reason"></textarea>
+    <mat-hint align="end">{{ reason.value.length }}/1000</mat-hint>
+    @if (reason.invalid) {
+      <mat-error>Il motivo è obbligatorio.</mat-error>
+    }
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Annulla</button>
+  <button mat-flat-button (click)="confirm()">Rifiuta il libro</button>
+</mat-dialog-actions>

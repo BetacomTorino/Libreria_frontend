@@ -65,6 +65,28 @@ export interface Page<T> {
   page: PageInfo;
 }
 
+// Payload per creare o modificare un libro dallo studio autore (allineato a BookReq del backend).
+// pageCount/durationMinutes/availableCopies dipendono dal formato:
+//  PHYSICAL -> pageCount + availableCopies | EBOOK -> pageCount | AUDIOBOOK -> durationMinutes
+export interface BookInput {
+  id?: number;
+  isbn: string;
+  title: string;
+  description: string;
+  format: BookFormat;
+  languageId: number;
+  publisher: string;
+  publicationDate: string;
+  purchasePrice: number;
+  rentalPrice: number;
+  categoryId: number;
+  pageCount?: number | null;
+  durationMinutes?: number | null;
+  availableCopies?: number | null;
+  authorIds: number[];
+  genreIds: number[];
+}
+
 export interface CatalogFilter {
   q?: string;
   format?: BookFormat;

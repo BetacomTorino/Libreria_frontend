@@ -1,0 +1,216 @@
+.rentals {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+.rentals-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.rentals-head h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.rentals-head .sub {
+  margin: 4px 0 0;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.center {
+  display: grid;
+  place-items: center;
+  padding: 60px 0;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 8px;
+}
+.banner.err {
+  color: #8a1f12;
+  background: #fbe6e2;
+}
+.banner .mat-mdc-button {
+  margin-left: auto;
+}
+
+.empty {
+  text-align: center;
+  padding: 44px 24px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.empty mat-icon {
+  font-size: 46px;
+  width: 46px;
+  height: 46px;
+  color: rgba(0, 0, 0, 0.35);
+}
+.empty h2 {
+  margin: 8px 0 0;
+  font-size: 22px;
+}
+.empty p {
+  margin: 0 0 12px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.section-title {
+  font-size: 18px;
+  margin: 26px 0 10px;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.rental {
+  padding: 16px 18px;
+  border-left: 4px solid transparent;
+}
+.rental.danger {
+  border-left-color: #c0392b;
+  background: #fdf1ef;
+}
+
+.rental-main {
+  display: flex;
+  gap: 14px 20px;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.rental-info {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.book-title {
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+}
+.book-title:hover {
+  text-decoration: underline;
+}
+.format {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin: 10px 0 0;
+}
+.dates div {
+  display: flex;
+  flex-direction: column;
+}
+.dates dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.5);
+}
+.dates dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.deadline {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.6);
+}
+.deadline.soon {
+  color: #b9770e;
+  font-weight: 600;
+}
+.deadline.late {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.penalty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.penalty.due {
+  color: #c0392b;
+  font-weight: 600;
+}
+.penalty.due mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+.penalty.paid {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.status-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.08);
+  color: rgba(0, 0, 0, 0.7);
+}
+.status-chip[data-status='ACTIVE'] {
+  background: #e3f1e6;
+  color: #1f6b35;
+}
+.status-chip[data-status='RESERVED'],
+.status-chip[data-status='SCHEDULED'] {
+  background: #e7eef9;
+  color: #2a5599;
+}
+.status-chip[data-status='OVERDUE'] {
+  background: #fbe3df;
+  color: #a4291b;
+}
+.status-chip[data-status='RETURNED'] {
+  background: #eceff1;
+  color: #4a5b63;
+}
+.status-chip[data-status='EXPIRED'],
+.status-chip[data-status='TERMINATED'],
+.status-chip[data-status='CANCELLED'] {
+  background: #f1eceb;
+  color: #7a6a66;
+}
+
+@media (max-width: 520px) {
+  .rental-main {
+    flex-direction: column;
+  }
+  .rental-status {
+    order: -1;
+  }
+}
