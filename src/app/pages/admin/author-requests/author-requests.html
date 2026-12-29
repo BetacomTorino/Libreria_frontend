@@ -1,0 +1,68 @@
+<div class="intestazione">
+  <h1>Richieste autore</h1>
+  <mat-button-toggle-group
+    [value]="status()"
+    (change)="load($event.value)"
+    [disabled]="loading()"
+    aria-label="Stato delle richieste"
+  >
+    @for (f of filters; track f.value) {
+      <mat-button-toggle [value]="f.value">{{ f.label }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (error()) {
+  <p class="errore" role="alert">{{ error() }}</p>
+} @else if (requests().length === 0) {
+  <div class="vuoto">
+    <mat-icon>inbox</mat-icon>
+    <p>Nessuna richiesta in questo stato.</p>
+  </div>
+}
+
+@for (req of requests(); track req.id) {
+  <mat-card appearance="outlined" class="richiesta">
+    <h2>{{ req.username }}</h2>
+    <p class="data">
+      Inviata il {{ req.createdAt | date: 'dd/MM/yyyy' }}
+      @if (req.decidedAt) {
+        , decisa il {{ req.decidedAt | date: 'dd/MM/yyyy' }}
+      }
+    </p>
+
+    <p class="biografia">{{ req.biography }}</p>
+
+    @if (req.claimedAuthorId) {
+      <p class="scheda">
+        Dice di essere l'autore
+        <a [routerLink]="['/authors', req.claimedAuthorId]" target="_blank">{{
+          req.claimedAuthorName
+        }}</a
+        >, che ha già una scheda.
+        @if (req.status === 'PENDING') {
+          Verifica l'identità prima di approvare: potrà modificare tutti i suoi libri.
+        }
+      </p>
+    } @else if (req.status === 'PENDING') {
+      <p class="scheda">Se approvi, verrà creata una nuova scheda autore.</p>
+    }
+
+    @if (req.rejectionReason) {
+      <p class="errore">Motivo del rifiuto: {{ req.rejectionReason }}</p>
+    }
+
+    @if (req.status === 'PENDING') {
+      <div class="azioni">
+        <button mat-flat-button [disabled]="busyId() === req.id" (click)="approve(req)">
+          <mat-icon>check</mat-icon> Approva
+        </button>
+        <button mat-stroked-button [disabled]="busyId() === req.id" (click)="reject(req)">
+          <mat-icon>close</mat-icon> Rifiuta
+        </button>
+      </div>
+    }
+  </mat-card>
+}

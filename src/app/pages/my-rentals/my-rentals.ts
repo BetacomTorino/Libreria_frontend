@@ -112,7 +112,7 @@ export class MyRentals {
 
   // Giorni alla scadenza per i noleggi in corso (negativo = già scaduto).
   daysLeft(r: Rental): number | null {
-    if (!r.dueAt || r.status === 'RETURNED' || r.status === 'TERMINATED') {
+    if (!r.dueAt || !this.openStates.has(r.status)) {
       return null;
     }
     const diff = new Date(r.dueAt).getTime() - Date.now();

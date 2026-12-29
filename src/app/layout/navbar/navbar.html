@@ -49,7 +49,7 @@
         <mat-icon aria-hidden="true">schedule</mat-icon>
         <span>I miei noleggi</span>
       </a>
-      @if (auth.isAuthor()) {
+      @if (auth.currentUser()?.role === 'AUTHOR') {
         <a mat-menu-item routerLink="/studio">
           <mat-icon aria-hidden="true">edit_note</mat-icon>
           <span>Studio autore</span>

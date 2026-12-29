@@ -12,7 +12,7 @@ import { AdminBookService } from '../../../core/services/admin-book-service';
 import { BookService } from '../../../core/services/book-service';
 import { Book, BookFormat } from '../../../shared/models/book';
 import { errorMessage } from '../../../shared/utils/error-message';
-import { RejectDialog } from './reject-dialog/reject-dialog';
+import { RejectDialog, RejectDialogData } from './reject-dialog/reject-dialog';
 
 @Component({
   imports: [
@@ -76,7 +76,13 @@ export class BookApproval implements OnInit {
   reject(book: Book): void {
     // la dialog restituisce il motivo, oppure undefined se si annulla
     this.dialog
-      .open<RejectDialog, string, string>(RejectDialog, { data: book.title, width: '480px' })
+      .open<RejectDialog, RejectDialogData, string>(RejectDialog, {
+        data: {
+          title: `Rifiuta «${book.title}»`,
+          hint: "L'autore leggerà il motivo, potrà correggere il libro e inviarlo di nuovo.",
+        },
+        width: '480px',
+      })
       .afterClosed()
       .subscribe((reason) => {
         if (reason) {
