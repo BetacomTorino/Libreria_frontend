@@ -14,6 +14,11 @@ export class AuthorService {
     return this.http.get<AuthorProfile[]>(`${API_BASE_URL}/authors`);
   }
 
+  // GET /api/author/me -> scheda autore collegata all'utente loggato (usata es. per sapere se è autore di un libro).
+  getMyProfile(): Observable<AuthorProfile> {
+    return this.http.get<AuthorProfile>(`${API_BASE_URL}/author/me`);
+  }
+
   // GET /api/author-requests -> storico delle richieste inviate dall'utente loggato.
   listMyRequests(): Observable<AuthorRequest[]> {
     return this.http.get<AuthorRequest[]>(`${API_BASE_URL}/author-requests`);

@@ -1,0 +1,378 @@
+<section class="sezione-recensioni" aria-labelledby="titolo-recensioni">
+  <div class="intestazione-sezione">
+    <h2 id="titolo-recensioni">
+      Recensioni
+      @if (totalElements() > 0) {
+        <span class="conteggio">({{ totalElements() }})</span>
+      }
+    </h2>
+  </div>
+
+  <!-- Form creazione recensione: visibile solo a chi può recensire questo libro -->
+  @if (canWriteReview()) {
+    <form class="box-form" (ngSubmit)="submitNewReview()">
+      <h3>Scrivi una recensione</h3>
+
+      <fieldset class="selettore-stelle">
+        <legend>Il tuo voto</legend>
+        <div class="stelle-bottoni">
+          @for (n of starOptions; track n) {
+            <button
+              type="button"
+              class="stella-btn"
+              [class.attiva]="n <= newRating()"
+              [attr.aria-label]="'Voto ' + n + ' su 5'"
+              [attr.aria-pressed]="n === newRating()"
+              (click)="newRating.set(n)"
+            >
+              {{ n <= newRating() ? '★' : '☆' }}
+            </button>
+          }
+          <span class="voto-testo">{{ newRating() }}/5</span>
+        </div>
+      </fieldset>
+
+      <mat-form-field appearance="outline" class="campo-pieno">
+        <mat-label>La tua opinione</mat-label>
+        <textarea
+          matInput
+          name="newReviewText"
+          rows="4"
+          [maxlength]="maxTextLength"
+          [ngModel]="newText()"
+          (ngModelChange)="newText.set($event)"
+          placeholder="Racconta cosa ti è piaciuto o meno di questo libro..."
+          required
+        ></textarea>
+        <mat-hint align="end">{{ newText().length }} / {{ maxTextLength }}</mat-hint>
+      </mat-form-field>
+
+      <div class="azioni-form">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="submittingReview() || !newText().trim()"
+        >
+          <mat-icon>send</mat-icon>
+          Pubblica recensione
+        </button>
+      </div>
+    </form>
+  } @else if (!isAuthenticated()) {
+    <p class="nota">
+      <a routerLink="/login">Accedi</a> per scrivere una recensione se hai acquistato o noleggiato questo libro.
+    </p>
+  } @else if (myReview()) {
+    <p class="nota">Hai già pubblicato una recensione per questo libro. Puoi modificarla o eliminarla qui sotto.</p>
+  }
+
+  <!-- Stato caricamento / errore / lista vuota -->
+  @if (loadingReviews()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (reviewsError()) {
+    <p class="errore-blocco">{{ reviewsError() }}</p>
+  } @else if (reviews().length === 0) {
+    <p class="vuoto">Ancora nessuna recensione per questo libro.</p>
+  } @else {
+    <div class="lista-recensioni">
+      @for (r of reviews(); track r.id) {
+        <article class="scheda-recensione" [class.mia]="isReviewOwner(r)">
+          <header class="testa-recensione">
+            <div>
+              <strong class="utente">{{ r.username }}</strong>
+              @if (isReviewOwner(r)) {
+                <span class="badge">Tu</span>
+              }
+              <div class="meta">
+                <span class="stelle" [attr.aria-label]="'Voto ' + r.rating + ' su 5'">
+                  {{ stars(r.rating) }}
+                </span>
+                <span class="data">
+                  {{ formatDateTime(r.createdAt) }}
+                  @if (r.updatedAt) {
+                    · modificata
+                  }
+                </span>
+              </div>
+            </div>
+
+            <!-- Azioni modifica / elimina recensione -->
+            @if (isReviewOwner(r) || canDeleteReview(r)) {
+              <div class="azioni-riga">
+                @if (isReviewOwner(r) && editingReviewId() !== r.id) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    aria-label="Modifica recensione"
+                    (click)="startEditReview(r)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                }
+                @if (canDeleteReview(r) && confirmingDeleteReviewId() !== r.id) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    aria-label="Elimina recensione"
+                    (click)="confirmingDeleteReviewId.set(r.id)"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+          </header>
+
+          <!-- Conferma eliminazione inline -->
+          @if (confirmingDeleteReviewId() === r.id) {
+            <div class="conferma-elimina">
+              <span>Eliminare definitivamente questa recensione?</span>
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="deletingReviewId() === r.id"
+                (click)="deleteReview(r)"
+              >
+                Elimina
+              </button>
+              <button
+                mat-button
+                type="button"
+                [disabled]="deletingReviewId() === r.id"
+                (click)="confirmingDeleteReviewId.set(null)"
+              >
+                Annulla
+              </button>
+            </div>
+          }
+
+          <!-- Modifica inline recensione o visualizzazione testo -->
+          @if (editingReviewId() === r.id) {
+            <form class="form-inline" (ngSubmit)="saveReview(r)">
+              <div class="stelle-bottoni">
+                @for (n of starOptions; track n) {
+                  <button
+                    type="button"
+                    class="stella-btn"
+                    [class.attiva]="n <= editingReviewRating()"
+                    [attr.aria-label]="'Voto ' + n + ' su 5'"
+                    [attr.aria-pressed]="n === editingReviewRating()"
+                    (click)="editingReviewRating.set(n)"
+                  >
+                    {{ n <= editingReviewRating() ? '★' : '☆' }}
+                  </button>
+                }
+                <span class="voto-testo">{{ editingReviewRating() }}/5</span>
+              </div>
+
+              <mat-form-field appearance="outline" class="campo-pieno">
+                <mat-label>Modifica recensione</mat-label>
+                <textarea
+                  matInput
+                  [name]="'editReview-' + r.id"
+                  rows="3"
+                  [maxlength]="maxTextLength"
+                  [ngModel]="editingReviewText()"
+                  (ngModelChange)="editingReviewText.set($event)"
+                  required
+                ></textarea>
+              </mat-form-field>
+
+              <div class="azioni-form">
+                <button
+                  mat-flat-button
+                  type="submit"
+                  [disabled]="savingReview() || !editingReviewText().trim()"
+                >
+                  Salva
+                </button>
+                <button mat-button type="button" (click)="cancelEditReview()">Annulla</button>
+              </div>
+            </form>
+          } @else {
+            <p class="testo-recensione">{{ r.text }}</p>
+          }
+
+          <!-- Pulsante apertura / chiusura conversazione -->
+          <div class="piede-recensione">
+            <button mat-button type="button" (click)="toggleThread(r.id)">
+              <mat-icon>{{ expandedThreads()[r.id] ? 'expand_less' : 'forum' }}</mat-icon>
+              @if (expandedThreads()[r.id]) {
+                Nascondi conversazione
+              } @else {
+                Conversazione
+                @if (messagesByReview()[r.id]; as loaded) {
+                  ({{ loaded.length }})
+                }
+              }
+            </button>
+          </div>
+
+          <!-- Thread messaggi sotto la recensione -->
+          @if (expandedThreads()[r.id]) {
+            <div class="conversazione">
+              @if (loadingMessages()[r.id]) {
+                <mat-progress-bar mode="indeterminate" />
+              } @else if (messageErrors()[r.id]) {
+                <p class="errore-blocco">{{ messageErrors()[r.id] }}</p>
+              } @else {
+                @let messages = messagesByReview()[r.id] ?? [];
+
+                @if (messages.length === 0) {
+                  <p class="vuoto-thread">Nessun messaggio ancora in questa conversazione.</p>
+                } @else {
+                  <ul class="lista-messaggi">
+                    @for (m of messages; track m.id) {
+                      <li
+                        class="messaggio-item"
+                        [class.autore-libro]="!m.fromReviewer"
+                        [class.recensore]="m.fromReviewer"
+                      >
+                        <div class="testa-messaggio">
+                          <div>
+                            <strong>{{ m.senderUsername }}</strong>
+                            <span class="badge-ruolo">
+                              {{ m.fromReviewer ? 'Recensore' : 'Autore' }}
+                            </span>
+                            <span class="data">
+                              {{ formatDateTime(m.createdAt) }}
+                              @if (m.updatedAt) {
+                                · modificato
+                              }
+                            </span>
+                          </div>
+
+                          @if (canEditMessage(r.id, m) || isAdmin()) {
+                            <div class="azioni-riga">
+                              @if (canEditMessage(r.id, m) && editingMessageId() !== m.id) {
+                                <button
+                                  mat-icon-button
+                                  type="button"
+                                  aria-label="Modifica messaggio"
+                                  (click)="startEditMessage(m)"
+                                >
+                                  <mat-icon>edit</mat-icon>
+                                </button>
+                              }
+                              @if (isAdmin() && confirmingDeleteMessageId() !== m.id) {
+                                <button
+                                  mat-icon-button
+                                  type="button"
+                                  aria-label="Elimina messaggio"
+                                  (click)="confirmingDeleteMessageId.set(m.id)"
+                                >
+                                  <mat-icon>delete</mat-icon>
+                                </button>
+                              }
+                            </div>
+                          }
+                        </div>
+
+                        @if (confirmingDeleteMessageId() === m.id) {
+                          <div class="conferma-elimina">
+                            <span>Eliminare questo messaggio?</span>
+                            <button
+                              mat-flat-button
+                              type="button"
+                              [disabled]="deletingMessageId() === m.id"
+                              (click)="deleteMessageAsAdmin(r.id, m)"
+                            >
+                              Elimina
+                            </button>
+                            <button
+                              mat-button
+                              type="button"
+                              [disabled]="deletingMessageId() === m.id"
+                              (click)="confirmingDeleteMessageId.set(null)"
+                            >
+                              Annulla
+                            </button>
+                          </div>
+                        }
+
+                        @if (editingMessageId() === m.id) {
+                          <form class="form-inline" (ngSubmit)="saveMessage(r.id, m)">
+                            <mat-form-field appearance="outline" class="campo-pieno">
+                              <mat-label>Modifica messaggio</mat-label>
+                              <textarea
+                                matInput
+                                [name]="'editMsg-' + m.id"
+                                rows="2"
+                                [maxlength]="maxTextLength"
+                                [ngModel]="editingMessageText()"
+                                (ngModelChange)="editingMessageText.set($event)"
+                                required
+                              ></textarea>
+                            </mat-form-field>
+                            <div class="azioni-form">
+                              <button
+                                mat-flat-button
+                                type="submit"
+                                [disabled]="savingMessage() || !editingMessageText().trim()"
+                              >
+                                Salva
+                              </button>
+                              <button mat-button type="button" (click)="cancelEditMessage()">
+                                Annulla
+                              </button>
+                            </div>
+                          </form>
+                        } @else {
+                          <p class="testo-messaggio">{{ m.text }}</p>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+
+                <!-- Form risposta messaggio (rispetta primo messaggio autore + alternanza) -->
+                @if (canPostMessage(r)) {
+                  <form class="form-risposta" (ngSubmit)="sendMessage(r.id)">
+                    <mat-form-field appearance="outline" class="campo-pieno">
+                      <mat-label>Rispondi</mat-label>
+                      <textarea
+                        matInput
+                        [name]="'msgDraft-' + r.id"
+                        rows="2"
+                        [maxlength]="maxTextLength"
+                        [ngModel]="messageDrafts()[r.id] ?? ''"
+                        (ngModelChange)="updateMessageDraft(r.id, $event)"
+                        placeholder="Scrivi una risposta..."
+                        required
+                      ></textarea>
+                    </mat-form-field>
+                    <div class="azioni-form">
+                      <button
+                        mat-flat-button
+                        type="submit"
+                        [disabled]="sendingMessageFor() === r.id || !(messageDrafts()[r.id] ?? '').trim()"
+                      >
+                        <mat-icon>reply</mat-icon>
+                        Invia risposta
+                      </button>
+                    </div>
+                  </form>
+                } @else if (turnHint(r); as hint) {
+                  <p class="suggerimento-turno">{{ hint }}</p>
+                }
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+
+    @if (hasMore()) {
+      <div class="carica-altro">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="loadingMore()"
+          (click)="loadMore()"
+        >
+          {{ loadingMore() ? 'Caricamento...' : 'Mostra altre recensioni' }}
+        </button>
+      </div>
+    }
+  }
+</section>
