@@ -1,0 +1,211 @@
+<section class="studio">
+  <header class="studio-head">
+    <div>
+      <h1>Studio autore</h1>
+      <p class="sub">Crea i tuoi libri, inviali in approvazione e gestisci il catalogo.</p>
+    </div>
+    @if (!showForm()) {
+      <button mat-flat-button color="primary" (click)="startCreate()">
+        <mat-icon>add</mat-icon> Nuovo libro
+      </button>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (loadError()) {
+    <mat-card class="banner err"><mat-icon>error_outline</mat-icon><span>{{ loadError() }}</span></mat-card>
+  } @else {
+
+    <!-- ===== Form crea/modifica ===== -->
+    @if (showForm()) {
+      <mat-card class="form-card">
+        <h2>{{ editingId() ? 'Modifica libro' : 'Nuovo libro' }}</h2>
+        @if (formError()) {
+          <div class="banner err inline"><mat-icon>error_outline</mat-icon><span>{{ formError() }}</span></div>
+        }
+        <form [formGroup]="form" (ngSubmit)="save()" class="grid">
+          <mat-form-field appearance="outline" class="w2">
+            <mat-label>Titolo</mat-label>
+            <input matInput formControlName="title" maxlength="255" />
+            <mat-error>Titolo obbligatorio.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w2">
+            <mat-label>Descrizione</mat-label>
+            <textarea matInput formControlName="description" rows="3"></textarea>
+            <mat-error>Descrizione obbligatoria.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>ISBN (13 cifre)</mat-label>
+            <input matInput formControlName="isbn" inputmode="numeric" maxlength="13" />
+            <mat-error>Servono esattamente 13 cifre.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Formato</mat-label>
+            <mat-select formControlName="format">
+              <mat-option value="PHYSICAL">Libro</mat-option>
+              <mat-option value="EBOOK">Ebook</mat-option>
+              <mat-option value="AUDIOBOOK">Audiolibro</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Categoria</mat-label>
+            <mat-select formControlName="categoryId">
+              @for (c of categories(); track c.id) {
+                <mat-option [value]="c.id">{{ c.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>Scegli una categoria.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Lingua</mat-label>
+            <mat-select formControlName="languageId">
+              @for (l of languages(); track l.id) {
+                <mat-option [value]="l.id">{{ l.lang }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>Scegli una lingua.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w2">
+            <mat-label>Generi</mat-label>
+            <mat-select formControlName="genreIds" multiple>
+              @for (g of genres(); track g.id) {
+                <mat-option [value]="g.id">{{ g.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>Scegli almeno un genere.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w2">
+            <mat-label>Autori</mat-label>
+            <mat-select formControlName="authorIds" multiple>
+              @for (a of authors(); track a.id) {
+                <mat-option [value]="a.id">{{ authorName(a) }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>La tua scheda è già inclusa; puoi aggiungere co-autori.</mat-hint>
+            <mat-error>Serve almeno un autore.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Editore</mat-label>
+            <input matInput formControlName="publisher" maxlength="150" />
+            <mat-error>Editore obbligatorio.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Data di pubblicazione</mat-label>
+            <input matInput type="date" formControlName="publicationDate" />
+            <mat-error>Data obbligatoria.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Prezzo d'acquisto (€)</mat-label>
+            <input matInput type="number" min="0" step="0.01" formControlName="purchasePrice" />
+            <mat-error>Prezzo non valido.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Prezzo di noleggio (€)</mat-label>
+            <input matInput type="number" min="0" step="0.01" formControlName="rentalPrice" />
+            <mat-error>Prezzo non valido.</mat-error>
+          </mat-form-field>
+
+          @if (form.controls.format.value !== 'AUDIOBOOK') {
+            <mat-form-field appearance="outline">
+              <mat-label>Numero di pagine</mat-label>
+              <input matInput type="number" min="1" formControlName="pageCount" />
+              <mat-error>Indica le pagine.</mat-error>
+            </mat-form-field>
+          }
+          @if (form.controls.format.value === 'AUDIOBOOK') {
+            <mat-form-field appearance="outline">
+              <mat-label>Durata (minuti)</mat-label>
+              <input matInput type="number" min="1" formControlName="durationMinutes" />
+              <mat-error>Indica la durata.</mat-error>
+            </mat-form-field>
+          }
+          @if (form.controls.format.value === 'PHYSICAL') {
+            <mat-form-field appearance="outline">
+              <mat-label>Copie disponibili</mat-label>
+              <input matInput type="number" min="0" formControlName="availableCopies" />
+              <mat-error>Indica le copie.</mat-error>
+            </mat-form-field>
+          }
+
+          <div class="form-actions w2">
+            <button mat-stroked-button type="button" (click)="cancelForm()" [disabled]="saving()">Annulla</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+              @if (saving()) { <mat-spinner diameter="18"></mat-spinner> } @else { Salva }
+            </button>
+          </div>
+        </form>
+      </mat-card>
+    }
+
+    <!-- ===== Elenco libri ===== -->
+    @if (books().length === 0 && !showForm()) {
+      <mat-card class="banner"><mat-icon>menu_book</mat-icon><span>Non hai ancora libri. Crea la tua prima bozza con "Nuovo libro".</span></mat-card>
+    }
+
+    <div class="books">
+      @for (b of books(); track b.id) {
+        <mat-card class="book">
+          <div class="book-top">
+            <h3>{{ b.title }}</h3>
+            <span class="chip s-{{ b.status }}">{{ statusLabel[b.status] }}</span>
+          </div>
+          <p class="meta">{{ formatLabel[b.format] }} · {{ b.publicationDate | slice:0:4 }} · {{ b.purchasePrice | currency:'EUR' }}</p>
+          @if (b.status === 'REJECTED' && b.rejectionReason) {
+            <p class="reject"><mat-icon>report</mat-icon> {{ b.rejectionReason }}</p>
+          }
+
+          <div class="book-media">
+            @if (coverUrl(b)) {
+              <img class="cover-thumb" [src]="coverUrl(b)" [alt]="'Copertina di ' + b.title" />
+            } @else {
+              <div class="cover-thumb placeholder"><mat-icon>image</mat-icon></div>
+            }
+            <div class="media-actions">
+              <button mat-stroked-button type="button" (click)="coverIn.click()" [disabled]="uploadingId() === b.id">
+                <mat-icon>image</mat-icon> {{ b.coverPath ? 'Cambia copertina' : 'Copertina' }}
+              </button>
+              <input #coverIn type="file" hidden accept="image/png,image/jpeg" (change)="onCover($event, b)" />
+
+              @if (b.format !== 'PHYSICAL') {
+                <button mat-stroked-button type="button" (click)="fileIn.click()" [disabled]="uploadingId() === b.id">
+                  <mat-icon>{{ b.hasFile ? 'check_circle' : 'upload_file' }}</mat-icon>
+                  {{ b.hasFile ? 'Sostituisci file' : (b.format === 'EBOOK' ? 'Carica PDF' : 'Carica MP3') }}
+                </button>
+                <input #fileIn type="file" hidden [accept]="b.format === 'EBOOK' ? '.pdf,application/pdf' : '.mp3,audio/mpeg'" (change)="onContent($event, b)" />
+              }
+
+              @if (uploadingId() === b.id) { <mat-spinner diameter="18"></mat-spinner> }
+            </div>
+          </div>
+
+          <div class="book-actions">
+            @if (canEdit(b)) {
+              <button mat-button (click)="startEdit(b)" [disabled]="busyId() === b.id">Modifica</button>
+            }
+            @if (canSubmit(b)) {
+              <button mat-flat-button color="primary" (click)="submit(b)" [disabled]="busyId() === b.id">Invia in approvazione</button>
+            }
+            @if (canWithdraw(b)) {
+              <button mat-stroked-button (click)="withdraw(b)" [disabled]="busyId() === b.id">Ritira dal catalogo</button>
+            }
+            @if (canDelete(b)) {
+              <button mat-button color="warn" (click)="remove(b)" [disabled]="busyId() === b.id">Elimina</button>
+            }
+          </div>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

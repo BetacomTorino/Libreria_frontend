@@ -10,6 +10,11 @@ export const routes: Routes = [
   { path: '', component: Home },
   { path: 'books', component: BookList },
   { path: 'books/:id', component: BookDetail },
+  {
+    path: 'authors/:id',
+    loadComponent: () => import('./pages/author-public/author-public').then((m) => m.AuthorPublic),
+  },
+  {path: 'cart',component:Cart, canActivate: [authGuard]},
   { path: 'cart', component: Cart, canActivate: [authGuard] },
   {
     path: 'profile',
@@ -50,6 +55,16 @@ export const routes: Routes = [
     path: 'register',
     loadComponent: () => import('./pages/register/register').then((m) => m.Register),
     canActivate: [guestGuard],
+  },
+  {
+    path: 'studio',
+    loadComponent: () => import('./pages/author-studio/author-studio').then((m) => m.AuthorStudio),
+    canActivate: [roleGuard('AUTHOR', 'ADMIN')],
+  },
+  {
+    path: 'rentals',
+    loadComponent: () => import('./pages/my-rentals/my-rentals').then((m) => m.MyRentals),
+    canActivate: [authGuard],
   },
   { path: '**', component: NotFound },
 ];

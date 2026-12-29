@@ -45,6 +45,16 @@
         <mat-icon aria-hidden="true">receipt_long</mat-icon>
         <span>I miei ordini</span>
       </a>
+      <a mat-menu-item routerLink="/rentals">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        <span>I miei noleggi</span>
+      </a>
+      @if (auth.isAuthor()) {
+        <a mat-menu-item routerLink="/studio">
+          <mat-icon aria-hidden="true">edit_note</mat-icon>
+          <span>Studio autore</span>
+        </a>
+      }
       <mat-divider></mat-divider>
       <button mat-menu-item type="button" (click)="onLogout()">
         <mat-icon aria-hidden="true">logout</mat-icon>
