@@ -35,10 +35,13 @@ export class CartService {
     });
   }
 
-  add(bookId: number, type: ItemType, quantity = 1) {
-    return this.http
-      .post<CartItem>(this.url, { bookId, type, quantity })
-      .pipe(tap(() => this.load()));
+  // Aggiunge un libro al carrello; renewalOfRentalId va passato solo per il rinnovo di un noleggio esistente.
+  add(bookId: number, type: ItemType, quantity = 1, renewalOfRentalId?: number) {
+    const body =
+      renewalOfRentalId !== undefined
+        ? { bookId, type, quantity, renewalOfRentalId }
+        : { bookId, type, quantity };
+    return this.http.post<CartItem>(this.url, body).pipe(tap(() => this.load()));
   }
 
   updateQuantity(id: number, quantity: number) {

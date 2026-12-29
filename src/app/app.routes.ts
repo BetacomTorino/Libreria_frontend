@@ -30,6 +30,16 @@ export const routes: Routes = [
           import('./pages/admin/book-approval/book-approval').then((m) => m.BookApproval),
       },
     ],
+  // Rotte protette da authGuard e caricate in lazy loading per ridurre il bundle iniziale.
+  {
+    path: 'library',
+    loadComponent: () => import('./pages/library/library').then((m) => m.Library),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
+    canActivate: [authGuard],
   },
   {
     path: 'login',
