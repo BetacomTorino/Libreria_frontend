@@ -1,0 +1,142 @@
+@if (order(); as o) {
+  <!-- ======== CONFERMA ======== -->
+  <section class="conferma">
+    <mat-icon class="ok">check_circle</mat-icon>
+    <h1>Ordine confermato!</h1>
+    <p>Ordine n° <strong>{{ o.id }}</strong> · Totale <strong>{{ o.totalAmount | currency: 'EUR' }}</strong></p>
+    <p class="tenue">Pagato con carta che termina in {{ o.cardLast4 }}</p>
+
+    @if (o.deliveryMethod === 'SHIPPING') {
+      <p>Spedizione a: {{ o.shippingStreet }}, {{ o.shippingZipCode }} {{ o.shippingCity }} ({{ o.shippingProvince }})</p>
+    } @else if (o.deliveryMethod === 'STORE_PICKUP') {
+      <p>Potrai ritirare i libri cartacei in negozio.</p>
+    }
+
+    <div class="azioni">
+      <a mat-flat-button routerLink="/books">Continua lo shopping</a>
+      <a mat-stroked-button routerLink="/orders">I miei ordini</a>
+    </div>
+  </section>
+
+} @else if (cart.items().length === 0) {
+  <!-- ======== CARRELLO VUOTO ======== -->
+  <section class="conferma">
+    <mat-icon>remove_shopping_cart</mat-icon>
+    <p>Il carrello è vuoto, non c'è niente da pagare.</p>
+    <a mat-flat-button routerLink="/books">Sfoglia il catalogo</a>
+  </section>
+
+} @else {
+  <!-- ======== CHECKOUT ======== -->
+  <h1>Checkout</h1>
+
+  <div class="layout">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="dati">
+
+      @if (needsDelivery()) {
+        <h2>Consegna</h2>
+        <mat-radio-group formControlName="deliveryMethod" class="consegna">
+          <mat-radio-button value="SHIPPING">Spedizione a casa</mat-radio-button>
+          <mat-radio-button value="STORE_PICKUP">Ritiro in negozio</mat-radio-button>
+        </mat-radio-group>
+
+        @if (isShipping()) {
+          <div class="indirizzo">
+            <mat-form-field appearance="outline" class="largo">
+              <mat-label>Via e numero civico</mat-label>
+              <input matInput formControlName="shippingStreet">
+              @if (form.controls.shippingStreet.hasError('required')) {
+                <mat-error>Inserisci la via</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Città</mat-label>
+              <input matInput formControlName="shippingCity">
+              @if (form.controls.shippingCity.hasError('required')) {
+                <mat-error>Inserisci la città</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>CAP</mat-label>
+              <input matInput formControlName="shippingZipCode" maxlength="5">
+              @if (form.controls.shippingZipCode.hasError('required')) {
+                <mat-error>Inserisci il CAP</mat-error>
+              } @else if (form.controls.shippingZipCode.hasError('pattern')) {
+                <mat-error>5 cifre</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Provincia</mat-label>
+              <input matInput formControlName="shippingProvince" maxlength="2" placeholder="TO">
+              @if (form.controls.shippingProvince.hasError('required')) {
+                <mat-error>Inserisci la provincia</mat-error>
+              } @else if (form.controls.shippingProvince.hasError('pattern')) {
+                <mat-error>2 lettere, es. TO</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        }
+      } @else {
+        <p class="info">
+          <mat-icon>info</mat-icon>
+          Nel carrello ci sono solo libri digitali o noleggi: non serve la consegna.
+        </p>
+      }
+
+      <h2>Pagamento</h2>
+      <mat-form-field appearance="outline" class="largo">
+        <mat-label>Numero della carta</mat-label>
+        <input matInput formControlName="cardNumber" inputmode="numeric"
+               maxlength="19" (input)="onCardInput()" placeholder="4111111111111111">
+        <mat-icon matSuffix>credit_card</mat-icon>
+        @if (form.controls.cardNumber.hasError('required')) {
+          <mat-error>Inserisci il numero della carta</mat-error>
+        } @else if (form.controls.cardNumber.hasError('pattern')) {
+          <mat-error>Da 13 a 19 cifre</mat-error>
+        }
+      </mat-form-field>
+      <p class="tenue piccolo">Pagamento simulato: non viene addebitato nulla.</p>
+
+      @if (errorMsg()) {
+        <p class="errore">{{ errorMsg() }}</p>
+      }
+
+      @if (sending()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="azioni">
+        <a mat-button routerLink="/cart">
+          <mat-icon>arrow_back</mat-icon> Torna al carrello
+        </a>
+        <button mat-flat-button type="submit" [disabled]="sending()">
+          <mat-icon>lock</mat-icon> Paga {{ cart.total() | currency: 'EUR' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- riepilogo -->
+    <aside class="riepilogo">
+      <h2>Riepilogo</h2>
+      @for (item of cart.items(); track item.id) {
+        <div class="riga">
+          <div>
+            <span class="titolo">{{ item.bookTitle }}</span>
+            <span class="tenue piccolo">
+              {{ formatLabel[item.bookFormat] }} ·
+              {{ item.type === 'RENTAL' ? 'Noleggio' : 'Acquisto' }}
+              @if (item.quantity > 1) { · x{{ item.quantity }} }
+            </span>
+          </div>
+          <span>{{ item.subtotal | currency: 'EUR' }}</span>
+        </div>
+      }
+      <div class="riga totale">
+        <span>Totale</span>
+        <span>{{ cart.total() | currency: 'EUR' }}</span>
+      </div>
+    </aside>
+  </div>
+}

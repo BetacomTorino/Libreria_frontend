@@ -1,0 +1,113 @@
+h1 {
+  margin: 0 0 24px;
+}
+h2 {
+  font-size: 1.1rem;
+  margin: 24px 0 12px;
+}
+h2:first-child {
+  margin-top: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 32px;
+  align-items: start;
+}
+
+.consegna {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.indirizzo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+.largo {
+  width: 100%;
+  grid-column: 1 / -1;
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: var(--mat-sys-surface-container, #eeeef3);
+}
+
+.azioni {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.riepilogo {
+  padding: 20px;
+  border: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+  border-radius: 12px;
+  position: sticky;
+  top: 88px;
+}
+.riga {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #e0e0e0);
+}
+.riga .titolo {
+  display: block;
+  font-weight: 500;
+}
+.riga.totale {
+  border-bottom: none;
+  font-weight: 700;
+  font-size: 1.15rem;
+  padding-top: 12px;
+}
+
+.tenue {
+  opacity: 0.7;
+}
+.piccolo {
+  font-size: 0.85rem;
+}
+.errore {
+  color: #b3261e;
+  font-weight: 500;
+}
+
+.conferma {
+  text-align: center;
+  padding: 48px 16px;
+}
+.conferma mat-icon {
+  font-size: 56px;
+  width: 56px;
+  height: 56px;
+  opacity: 0.5;
+}
+.conferma mat-icon.ok {
+  color: #2e7d32;
+  opacity: 1;
+}
+.conferma .azioni {
+  justify-content: center;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .riepilogo {
+    position: static;
+    order: -1;   /* su schermo stretto il riepilogo va sopra */
+  }
+}
