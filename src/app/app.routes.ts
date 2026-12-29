@@ -10,8 +10,18 @@ export const routes: Routes = [
   { path: '', component: Home },
   { path: 'books', component: BookList },
   { path: 'books/:id', component: BookDetail },
-  {path: 'cart',component:Cart, canActivate: [authGuard]},
-  { path: 'books/:id', component: BookDetail },
+  { path: 'cart', component: Cart, canActivate: [authGuard] },
+  // Rotte protette da authGuard e caricate in lazy loading per ridurre il bundle iniziale.
+  {
+    path: 'library',
+    loadComponent: () => import('./pages/library/library').then((m) => m.Library),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
+    canActivate: [authGuard],
+  },
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
