@@ -12,13 +12,14 @@ import { ItemType } from '../../shared/models/cart';
 import { catchError, finalize, switchMap, tap,map,of} from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BookReviews } from './book-reviews/book-reviews';
 const FORMAT_LABELS: Record<BookFormat, {label:string;icon:string}> = {
   PHYSICAL: {label: 'Cartaceo', icon: 'menu_book'},
   EBOOK: {label: 'Ebook', icon:'tablet_android'},
   AUDIOBOOK: {label: 'Audiolibro', icon:'headphones'},
 }
 @Component({
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, BookReviews],
   selector: 'app-book-detail',
   styleUrl: './book-detail.css',
   templateUrl: './book-detail.html',
@@ -90,6 +91,21 @@ export class BookDetail {
       });
     
   }
+
+  // Ricarica silenziosamente il libro per aggiornare media voto e numero recensioni dopo modifiche.
+  refreshBookSummary(): void {
+    const current = this.book();
+    if (!current) return;
+    this.bookService
+      .getById(current.id)
+      .pipe(catchError(() => of(null)))
+      .subscribe((updated) => {
+        if (updated && this.book()?.id === updated.id) {
+          this.book.set(updated);
+        }
+      });
+  }
+
   coverUrl(book: Book): string | null{
     return this.coverBroken() ? null : this.bookService.coverUrl(book);
   }

@@ -115,4 +115,11 @@
       </dl>
     </div>
   </article>
+
+  <!-- Sezione recensioni e messaggi del libro -->
+  <app-book-reviews
+    [bookId]="b.id"
+    [bookAuthors]="b.authors"
+    (reviewsChanged)="refreshBookSummary()"
+  />
 }
