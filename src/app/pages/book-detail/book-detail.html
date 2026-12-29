@@ -29,7 +29,7 @@
       </span>
 
       <h1>{{ b.title }}</h1>
-      <p class="autori">{{ authorsOf(b) }}</p>
+      <p class="autori"><app-author-links [authors]="b.authors" /></p>
 
       @if (b.averageRating) {
         <p class="voto">

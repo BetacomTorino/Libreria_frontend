@@ -172,19 +172,23 @@
 
               <div class="testo">
                 <h3 class="titolo" [title]="book.title">{{ book.title }}</h3>
-                <p class="autori">{{ authorsOf(book) }}</p>
-
-                @if (book.averageRating) {
-                  <p class="voto" [attr.aria-label]="'Voto medio ' + book.averageRating.toFixed(1) + ' su 5'">
-                    <span class="stelle">{{ stars(book.averageRating) }}</span>
-                    {{ book.averageRating.toFixed(1) }}
-                    @if (book.reviewCount) {
-                      <span class="recensioni">({{ book.reviewCount }})</span>
-                    }
-                  </p>
-                }
               </div>
             </a>
+
+            <!-- fuori dal link al libro: gli autori sono link a loro volta (niente <a> annidati) -->
+            <div class="testo dettagli">
+              <p class="autori"><app-author-links [authors]="book.authors" /></p>
+
+              @if (book.averageRating) {
+                <p class="voto" [attr.aria-label]="'Voto medio ' + book.averageRating.toFixed(1) + ' su 5'">
+                  <span class="stelle">{{ stars(book.averageRating) }}</span>
+                  {{ book.averageRating.toFixed(1) }}
+                  @if (book.reviewCount) {
+                    <span class="recensioni">({{ book.reviewCount }})</span>
+                  }
+                </p>
+              }
+            </div>
 
             <div class="prezzo">
               <span class="acquisto">{{ euro(book.purchasePrice) }}</span>

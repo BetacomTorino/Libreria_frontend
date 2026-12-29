@@ -13,13 +13,14 @@ import { catchError, finalize, switchMap, tap,map,of} from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BookReviews } from './book-reviews/book-reviews';
+import { AuthorLinks } from '../../shared/components/author-links/author-links';
 const FORMAT_LABELS: Record<BookFormat, {label:string;icon:string}> = {
   PHYSICAL: {label: 'Cartaceo', icon: 'menu_book'},
   EBOOK: {label: 'Ebook', icon:'tablet_android'},
   AUDIOBOOK: {label: 'Audiolibro', icon:'headphones'},
 }
 @Component({
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, BookReviews],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, BookReviews, AuthorLinks],
   selector: 'app-book-detail',
   styleUrl: './book-detail.css',
   templateUrl: './book-detail.html',
@@ -108,10 +109,6 @@ export class BookDetail {
 
   coverUrl(book: Book): string | null{
     return this.coverBroken() ? null : this.bookService.coverUrl(book);
-  }
-  authorsOf(book: Book):string{
-    return book.authors.map((a) =>  `${a.firstName} ${a.lastName}`).join(',');
-
   }
   euro(value: number): string{
     return value.toLocaleString('it-IT', {style: 'currency', currency:'EUR'});
