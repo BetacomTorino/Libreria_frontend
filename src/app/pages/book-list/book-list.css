@@ -200,6 +200,16 @@
   padding: 12px 14px 0;
 }
 
+/* Autori e voto stanno fuori dal link del libro: il link non cresce più,
+   cresce questo blocco, così prezzo e pulsanti restano allineati in fondo alla card. */
+.link-libro {
+  flex: none;
+}
+.testo.dettagli {
+  flex: 1;
+  padding-top: 0;
+}
+
 .titolo {
   font-size: 1rem;
   line-height: 1.3;

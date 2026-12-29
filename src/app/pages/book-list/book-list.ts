@@ -19,6 +19,7 @@ import { AuthService } from '../../core/services/auth-service';
 import { BookService } from '../../core/services/book-service';
 import { CartService } from '../../core/services/cart-service';
 import { LookupService } from '../../core/services/lookup-service';
+import { AuthorLinks } from '../../shared/components/author-links/author-links';
 import {
   Book,
   BookFormat,
@@ -73,6 +74,7 @@ function italianPaginator(): MatPaginatorIntl {
     MatProgressBarModule,
     MatSelectModule,
     MatSlideToggleModule,
+    AuthorLinks,
   ],
   providers: [{ provide: MatPaginatorIntl, useFactory: italianPaginator }],
   selector: 'app-book-list',
@@ -248,10 +250,6 @@ export class BookList {
 
   formatOf(book: Book) {
     return FORMATS.find((f) => f.value === book.format)!;
-  }
-
-  authorsOf(book: Book): string {
-    return book.authors.map((a) => `${a.firstName} ${a.lastName}`).join(', ');
   }
 
   euro(value: number): string {
