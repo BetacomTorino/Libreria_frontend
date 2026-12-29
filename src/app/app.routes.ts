@@ -15,6 +15,37 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/author-public/author-public').then((m) => m.AuthorPublic),
   },
   {path: 'cart',component:Cart, canActivate: [authGuard]},
+  { path: 'cart', component: Cart, canActivate: [authGuard] },
+  {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
+    canActivate: [authGuard],
+  },
+  {
+    // il controllo sul ruolo vale per tutte le pagine in children
+    path: 'admin',
+    loadComponent: () =>
+      import('./pages/admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
+    canActivate: [roleGuard('ADMIN')],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'approvals' },
+      {
+        path: 'approvals',
+        loadComponent: () =>
+          import('./pages/admin/book-approval/book-approval').then((m) => m.BookApproval),
+      },
+    ],
+  // Rotte protette da authGuard e caricate in lazy loading per ridurre il bundle iniziale.
+  {
+    path: 'library',
+    loadComponent: () => import('./pages/library/library').then((m) => m.Library),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
+    canActivate: [authGuard],
+  },
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
