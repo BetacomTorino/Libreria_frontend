@@ -112,7 +112,7 @@ export class AuthorStudio {
       genres: this.lookup.genres(),
       languages: this.lookup.languages(),
       authors: this.authorService.list(),
-      me: this.authorService.getMine(),
+      me: this.authorService.getMyProfile(),
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
