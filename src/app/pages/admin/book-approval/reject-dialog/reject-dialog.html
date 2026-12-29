@@ -1,7 +1,7 @@
-<h2 mat-dialog-title>Rifiuta «{{ title }}»</h2>
+<h2 mat-dialog-title>{{ data.title }}</h2>
 
 <mat-dialog-content>
-  <p>L'autore leggerà il motivo, potrà correggere il libro e inviarlo di nuovo.</p>
+  <p>{{ data.hint }}</p>
   <mat-form-field appearance="outline" style="width: 100%">
     <mat-label>Motivo del rifiuto</mat-label>
     <textarea matInput rows="4" maxlength="1000" [formControl]="reason"></textarea>
@@ -14,5 +14,5 @@
 
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>Annulla</button>
-  <button mat-flat-button (click)="confirm()">Rifiuta il libro</button>
+  <button mat-flat-button (click)="confirm()">Conferma il rifiuto</button>
 </mat-dialog-actions>

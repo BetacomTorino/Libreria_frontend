@@ -187,7 +187,7 @@ export class Library implements OnInit, OnDestroy {
           }
 
           const url = URL.createObjectURL(blob);
-          const opened = window.open(url, '_blank', 'noopener,noreferrer');
+          const opened = window.open(url, '_blank');
           if (!opened) {
             this.snackBar.open(
               'Popup bloccato dal browser. Consenti le nuove schede per aprire il libro.',

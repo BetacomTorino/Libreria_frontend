@@ -34,7 +34,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/book-approval/book-approval').then((m) => m.BookApproval),
       },
+      {
+        path: 'author-requests',
+        loadComponent: () =>
+          import('./pages/admin/author-requests/author-requests').then((m) => m.AuthorRequests),
+      },
     ],
+  },
   // Rotte protette da authGuard e caricate in lazy loading per ridurre il bundle iniziale.
   {
     path: 'library',

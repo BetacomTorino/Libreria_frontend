@@ -5,7 +5,12 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
-// Chiede il motivo del rifiuto. Riceve il titolo del libro e restituisce il motivo.
+export interface RejectDialogData {
+  title: string;
+  hint: string;
+}
+
+// Chiede il motivo di un rifiuto (libri e richieste autore) e lo restituisce.
 @Component({
   imports: [
     ReactiveFormsModule,
@@ -18,7 +23,7 @@ import { MatInputModule } from '@angular/material/input';
   templateUrl: './reject-dialog.html',
 })
 export class RejectDialog {
-  readonly title = inject<string>(MAT_DIALOG_DATA);
+  readonly data = inject<RejectDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<RejectDialog, string>);
 
   // stesse regole del backend; \S = almeno un carattere che non sia uno spazio

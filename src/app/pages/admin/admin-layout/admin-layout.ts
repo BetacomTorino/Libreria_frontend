@@ -12,5 +12,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 })
 export class AdminLayout {
   // per ogni nuova pagina admin si aggiunge una riga qui e una rotta in app.routes.ts
-  readonly links = [{ path: 'approvals', label: 'Libri da approvare', icon: 'fact_check' }];
+  readonly links = [
+    { path: 'approvals', label: 'Libri da approvare', icon: 'fact_check' },
+    { path: 'author-requests', label: 'Richieste autore', icon: 'how_to_reg' },
+  ];
 }
