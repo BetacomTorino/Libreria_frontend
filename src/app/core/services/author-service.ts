@@ -14,9 +14,19 @@ export class AuthorService {
     return this.http.get<AuthorProfile[]>(`${API_BASE_URL}/authors`);
   }
 
+  // GET /api/authors/{id} -> scheda pubblica di un singolo autore (pagina pubblica autore).
+  getById(id: number): Observable<AuthorProfile> {
+    return this.http.get<AuthorProfile>(`${API_BASE_URL}/authors/${id}`);
+  }
+
   // GET /api/author/me -> scheda autore collegata all'utente loggato (usata es. per sapere se è autore di un libro).
   getMyProfile(): Observable<AuthorProfile> {
     return this.http.get<AuthorProfile>(`${API_BASE_URL}/author/me`);
+  }
+
+  // URL assoluto della foto dell'autore, o null se non impostata.
+  photoUrl(author: Pick<AuthorProfile, 'photoPath'>): string | null {
+    return author.photoPath ? `${API_BASE_URL}/images/${author.photoPath}` : null;
   }
 
   // GET /api/author-requests -> storico delle richieste inviate dall'utente loggato.
