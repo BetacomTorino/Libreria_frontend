@@ -13,6 +13,11 @@ export const routes: Routes = [
   {path: 'cart',component:Cart, canActivate: [authGuard]},
   { path: 'books/:id', component: BookDetail },
   {
+    path: 'checkout',
+    loadComponent: () => import('./pages/checkout/checkout').then((m) => m.Checkout),
+    canActivate: [authGuard],
+  },
+  {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
     canActivate: [guestGuard],
