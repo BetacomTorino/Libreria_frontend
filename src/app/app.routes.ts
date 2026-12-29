@@ -14,13 +14,7 @@ export const routes: Routes = [
     path: 'authors/:id',
     loadComponent: () => import('./pages/author-public/author-public').then((m) => m.AuthorPublic),
   },
-  {path: 'cart',component:Cart, canActivate: [authGuard]},
   { path: 'cart', component: Cart, canActivate: [authGuard] },
-  {
-    path: 'profile',
-    loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
-    canActivate: [authGuard],
-  },
   {
     // il controllo sul ruolo vale per tutte le pagine in children
     path: 'admin',
@@ -35,6 +29,7 @@ export const routes: Routes = [
           import('./pages/admin/book-approval/book-approval').then((m) => m.BookApproval),
       },
     ],
+  },
   // Rotte protette da authGuard e caricate in lazy loading per ridurre il bundle iniziale.
   {
     path: 'library',
