@@ -1,0 +1,64 @@
+<section class="author-page">
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="42"></mat-spinner></div>
+  } @else if (notFound()) {
+    <div class="center stack">
+      <mat-icon aria-hidden="true">person_off</mat-icon>
+      <h1>Autore non trovato</h1>
+      <p>La scheda che cerchi non esiste o è stata rimossa.</p>
+      <a mat-flat-button color="primary" routerLink="/books">Vai al catalogo</a>
+    </div>
+  } @else if (loadError()) {
+    <div class="banner err">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <span>{{ loadError() }}</span>
+    </div>
+  } @else if (author(); as a) {
+    <header class="hero">
+      <div class="avatar">
+        @if (photoUrl(a); as src) {
+          <img [src]="src" [alt]="'Foto di ' + fullName()" />
+        } @else {
+          <span class="initials" aria-hidden="true">{{ initials() }}</span>
+        }
+      </div>
+      <div class="hero-text">
+        <p class="eyebrow">Autore</p>
+        <h1>{{ fullName() }}</h1>
+        @if (a.biography) {
+          <p class="bio">{{ a.biography }}</p>
+        } @else {
+          <p class="bio muted">Nessuna biografia disponibile.</p>
+        }
+      </div>
+    </header>
+
+    <section class="books">
+      <h2>Libri di {{ a.firstName }}</h2>
+
+      @if (booksLoading()) {
+        <div class="center"><mat-spinner diameter="34"></mat-spinner></div>
+      } @else if (books().length === 0) {
+        <p class="muted empty">Nessun libro pubblicato al momento.</p>
+      } @else {
+        <div class="grid">
+          @for (b of books(); track b.id) {
+            <a class="book" [routerLink]="['/books', b.id]">
+              <div class="cover">
+                @if (coverUrl(b); as src) {
+                  <img [src]="src" [alt]="'Copertina di ' + b.title" loading="lazy" />
+                } @else {
+                  <div class="cover-ph"><mat-icon aria-hidden="true">menu_book</mat-icon></div>
+                }
+              </div>
+              <div class="book-meta">
+                <span class="book-title">{{ b.title }}</span>
+                <span class="price">{{ b.purchasePrice | currency: 'EUR' }}</span>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

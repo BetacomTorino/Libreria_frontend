@@ -1,0 +1,88 @@
+<section class="rentals">
+  <header class="rentals-head">
+    <div>
+      <h1>I miei noleggi</h1>
+      <p class="sub">Lo stato dei libri che hai preso a noleggio, con scadenze ed eventuali penali.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="load()" [disabled]="loading()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Aggiorna
+    </button>
+  </header>
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="42"></mat-spinner></div>
+  } @else if (loadError()) {
+    <div class="banner err">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <span>{{ loadError() }}</span>
+      <button mat-button type="button" (click)="load()">Riprova</button>
+    </div>
+  } @else if (rentals().length === 0) {
+    <mat-card class="empty">
+      <mat-icon aria-hidden="true">auto_stories</mat-icon>
+      <h2>Non hai ancora noleggi</h2>
+      <p>Quando noleggi un libro dal catalogo lo ritrovi qui, con la sua scadenza.</p>
+      <a mat-flat-button color="primary" routerLink="/books">Sfoglia il catalogo</a>
+    </mat-card>
+  } @else {
+    @for (group of groups(); track group.title) {
+      <h2 class="section-title">{{ group.title }}</h2>
+      <div class="list">
+        @for (r of group.items; track r.id) {
+          <mat-card class="rental" [class.danger]="r.status === 'OVERDUE' || penaltyDue(r)">
+            <div class="rental-main">
+              <div class="rental-info">
+                <div class="title-row">
+                  <a class="book-title" [routerLink]="['/books', r.bookId]">{{ r.bookTitle }}</a>
+                  <span class="format">{{ formatLabel[r.bookFormat] }}</span>
+                </div>
+
+                <dl class="dates">
+                  @if (r.pickedUpAt) {
+                    <div><dt>Ritirato</dt><dd>{{ r.pickedUpAt | date: 'd MMM y' }}</dd></div>
+                  }
+                  @if (r.startAt) {
+                    <div><dt>Inizio</dt><dd>{{ r.startAt | date: 'd MMM y' }}</dd></div>
+                  }
+                  @if (r.dueAt) {
+                    <div><dt>Scadenza</dt><dd>{{ r.dueAt | date: 'd MMM y' }}</dd></div>
+                  }
+                  @if (r.returnedAt) {
+                    <div><dt>Restituito</dt><dd>{{ r.returnedAt | date: 'd MMM y' }}</dd></div>
+                  }
+                </dl>
+
+                @if (daysLeft(r) !== null) {
+                  @if (daysLeft(r)! < 0) {
+                    <p class="deadline late">In ritardo di {{ -daysLeft(r)! }} giorni</p>
+                  } @else if (daysLeft(r)! === 0) {
+                    <p class="deadline soon">Scade oggi</p>
+                  } @else {
+                    <p class="deadline">Mancano {{ daysLeft(r) }} giorni alla scadenza</p>
+                  }
+                }
+
+                @if (penaltyDue(r)) {
+                  <p class="penalty due">
+                    <mat-icon aria-hidden="true">warning</mat-icon>
+                    Penale da saldare: {{ r.penaltyAmount | currency: 'EUR' }}
+                  </p>
+                } @else if (r.penaltyAmount && r.penaltyPaidAt) {
+                  <p class="penalty paid">
+                    Penale di {{ r.penaltyAmount | currency: 'EUR' }} pagata il
+                    {{ r.penaltyPaidAt | date: 'd MMM y' }}
+                  </p>
+                }
+              </div>
+
+              <div class="rental-status">
+                <span class="status-chip" [attr.data-status]="r.status">{{ statusLabel[r.status] }}</span>
+              </div>
+            </div>
+          </mat-card>
+        }
+      </div>
+    }
+  }
+</section>
