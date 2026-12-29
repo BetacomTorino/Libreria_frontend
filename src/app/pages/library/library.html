@@ -1,1 +1,233 @@
-<p>library works!</p>
+<!-- Intestazione: titolo, conteggio totale e ricerca locale -->
+<section class="intestazione">
+  <div>
+    <h1>La mia libreria</h1>
+    @if (!loading() && !errorMsg()) {
+      <p class="conteggio">
+        {{ items().length }} {{ items().length === 1 ? 'libro' : 'libri' }} nella tua libreria
+        @if (items().length > 0) {
+          ({{ purchasedCount() }} acquistat{{ purchasedCount() === 1 ? 'o' : 'i' }},
+          {{ rentalCount() }} a noleggio)
+        }
+      </p>
+    }
+  </div>
+
+  <mat-form-field appearance="outline" class="ricerca" subscriptSizing="dynamic">
+    <mat-label>Cerca nella libreria</mat-label>
+    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)"
+      placeholder="Titolo o autore..."
+    />
+    @if (searchQuery()) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="clearSearch()"
+        aria-label="Cancella ricerca"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+</section>
+
+<!-- Filtri rapidi visibili solo quando esistono libri da filtrare -->
+@if (!loading() && !errorMsg() && items().length > 0) {
+  <div class="filtri-barra">
+    <mat-button-toggle-group
+      [value]="filter()"
+      (change)="onFilterChange($event.value)"
+      aria-label="Filtra libreria"
+    >
+      <mat-button-toggle value="ALL">Tutti ({{ items().length }})</mat-button-toggle>
+      <mat-button-toggle value="PURCHASED">Acquistati ({{ purchasedCount() }})</mat-button-toggle>
+      <mat-button-toggle value="RENTAL">A noleggio ({{ rentalCount() }})</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+}
+
+<!-- Barra di caricamento -->
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="caricamento"></mat-progress-bar>
+}
+
+<!-- Gestione degli stati: errore, libreria vuota, nessun risultato dal filtro, griglia libri -->
+@if (errorMsg(); as error) {
+  <div class="stato errore" role="alert">
+    <mat-icon aria-hidden="true">error_outline</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-stroked-button type="button" (click)="loadLibrary()">Riprova</button>
+  </div>
+} @else if (!loading() && items().length === 0) {
+  <div class="stato">
+    <mat-icon aria-hidden="true">local_library</mat-icon>
+    <h2>La tua libreria è ancora vuota</h2>
+    <p>Qui troverai tutti i libri che acquisti o prendi a noleggio.</p>
+    <a mat-flat-button routerLink="/books">Esplora il catalogo</a>
+  </div>
+} @else if (!loading() && filteredItems().length === 0) {
+  <div class="stato">
+    <mat-icon aria-hidden="true">search_off</mat-icon>
+    <p>Nessun libro corrisponde ai filtri selezionati.</p>
+    <button mat-stroked-button type="button" (click)="clearSearch(); onFilterChange('ALL')">
+      Mostra tutti
+    </button>
+  </div>
+} @else if (filteredItems().length > 0) {
+  <!-- con-player aggiunge padding in basso così il lettore fisso non copre le ultime card -->
+  <div class="griglia" [class.con-player]="activeAudio() !== null">
+    @for (item of filteredItems(); track item.bookId) {
+      <mat-card class="scheda">
+        <!-- Copertina, formato, badge stato e titolo cliccabili verso il dettaglio del libro -->
+        <a [routerLink]="['/books', item.bookId]" class="link-libro">
+          <div class="copertina">
+            @if (bookService.coverUrl(item); as url) {
+              <img [src]="url" [alt]="item.title" loading="lazy" />
+            } @else {
+              <div class="segnaposto">
+                <mat-icon aria-hidden="true">{{ formatIcon[item.format] }}</mat-icon>
+              </div>
+            }
+
+            <span class="formato">
+              <mat-icon aria-hidden="true">{{ formatIcon[item.format] }}</mat-icon>
+              {{ formatLabel[item.format] }}
+            </span>
+
+            @if (item.purchased) {
+              <span class="badge-copertina badge-acquistato">Acquistato</span>
+            } @else if (item.rentalStatus) {
+              <span class="badge-copertina" [class]="rentalBadgeClass(item.rentalStatus)">
+                {{ rentalStatusLabel[item.rentalStatus] }}
+              </span>
+            }
+          </div>
+
+          <div class="testo">
+            <h2 class="titolo" [title]="item.title">{{ item.title }}</h2>
+            <p class="autori">{{ item.authors.join(', ') || 'Autore sconosciuto' }}</p>
+          </div>
+        </a>
+
+        <!-- Date di acquisto, scadenza noleggio ed eventuale rinnovo già pagato -->
+        <div class="dettagli">
+          @if (item.purchased && item.purchasedAt) {
+            <p class="info">
+              <mat-icon aria-hidden="true">check_circle</mat-icon>
+              Acquistato il {{ item.purchasedAt | date: 'dd/MM/yyyy' }}
+            </p>
+          }
+
+          @if (item.rentalId && item.rentalStatus) {
+            <p class="info" [class.info-scaduto]="item.rentalStatus === 'OVERDUE'">
+              <mat-icon aria-hidden="true">schedule</mat-icon>
+              @if (item.dueAt) {
+                {{ rentalStatusLabel[item.rentalStatus] }} · Scade il
+                {{ item.dueAt | date: 'dd/MM/yyyy' }}
+              } @else {
+                {{ rentalStatusLabel[item.rentalStatus] }}
+              }
+            </p>
+          }
+
+          @if (item.renewalDueAt) {
+            <p class="info info-rinnovo">
+              <mat-icon aria-hidden="true">autorenew</mat-icon>
+              Rinnovo fino al {{ item.renewalDueAt | date: 'dd/MM/yyyy' }}
+            </p>
+          }
+        </div>
+
+        <!-- Pulsanti contestuali guidati dai flag calcolati dal backend (canRead, canDownload, renewable) -->
+        <div class="azioni">
+          @if (item.canRead) {
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="openingBookId() === item.bookId"
+              (click)="openItem(item)"
+            >
+              <mat-icon aria-hidden="true">
+                {{ item.format === 'AUDIOBOOK' ? 'play_arrow' : 'menu_book' }}
+              </mat-icon>
+              @if (openingBookId() === item.bookId) {
+                Apertura...
+              } @else {
+                {{ item.format === 'AUDIOBOOK' ? 'Ascolta' : 'Leggi' }}
+              }
+            </button>
+          }
+
+          @if (item.canDownload) {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="downloadingBookId() === item.bookId"
+              (click)="downloadItem(item)"
+            >
+              <mat-icon aria-hidden="true">download</mat-icon>
+              {{ downloadingBookId() === item.bookId ? 'Download...' : 'Scarica' }}
+            </button>
+          }
+
+          @if (item.renewable) {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="renewingBookId() === item.bookId"
+              (click)="renewRental(item)"
+            >
+              <mat-icon aria-hidden="true">autorenew</mat-icon>
+              {{ renewingBookId() === item.bookId ? 'Aggiunta...' : 'Rinnova noleggio' }}
+            </button>
+          }
+
+          @if (!item.canRead && !item.canDownload && !item.renewable) {
+            <a mat-stroked-button [routerLink]="['/books', item.bookId]">
+              <mat-icon aria-hidden="true">visibility</mat-icon>
+              Dettagli libro
+            </a>
+          }
+        </div>
+      </mat-card>
+    }
+  </div>
+}
+
+<!-- Mini player audio fisso in basso per la riproduzione degli audiolibri -->
+@if (activeAudio(); as audio) {
+  <aside class="audio-player" aria-label="Lettore audiolibro">
+    <div class="audio-info">
+      @if (audio.coverUrl) {
+        <img [src]="audio.coverUrl" [alt]="audio.title" class="audio-cover" />
+      } @else {
+        <div class="audio-cover audio-placeholder">
+          <mat-icon aria-hidden="true">headphones</mat-icon>
+        </div>
+      }
+      <div class="audio-meta">
+        <strong>{{ audio.title }}</strong>
+        @if (audio.authors) {
+          <span>{{ audio.authors }}</span>
+        }
+      </div>
+    </div>
+
+    <audio controls autoplay [src]="audio.url" class="audio-controls"></audio>
+
+    <button
+      mat-icon-button
+      type="button"
+      (click)="closeAudioPlayer()"
+      aria-label="Chiudi lettore audio"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </aside>
+}
