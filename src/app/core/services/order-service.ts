@@ -23,7 +23,7 @@ export class OrderService {
         return this.http.get<Order[]>(this.url);
     }
 
-    //GET solo se l'ordine è PAID
+    //GET dettaglio ordine dell'utente autenticato (qualsiasi stato)
     getById(id:number): Observable<Order>{
         return this.http.get<Order>(`${this.url}/${id}`);
     }
