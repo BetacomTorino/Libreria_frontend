@@ -1,0 +1,63 @@
+h1 {
+  margin: 0 0 16px;
+}
+
+.filtri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cerca {
+  flex: 1;
+  min-width: 260px;
+}
+
+/* su schermi stretti scorre la tabella, non tutta la pagina */
+.tabella {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+  border-radius: 12px;
+}
+
+td.mat-mdc-cell {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.dettaglio {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.stato {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  background-color: #dff3e3;
+  color: #1b5e20;
+}
+
+.stato[data-stato='DISABLED'] {
+  background-color: #fff0d6;
+  color: #7a4b00;
+}
+
+.stato[data-stato='DELETED'] {
+  background-color: #fbdedc;
+  color: #8c1d18;
+}
+
+.azioni {
+  text-align: right;
+}
+
+.vuoto {
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.errore {
+  color: var(--mat-sys-error, #b3261e);
+}

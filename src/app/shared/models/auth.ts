@@ -17,6 +17,8 @@ export interface User {
   role: UserRole;
   status: UserStatus;
   createdAt: string;
+    // data di eliminazione, finché l'account si può recuperare
+  deletedAt?: string | null;
 }
 
 export interface LoginRequest {
