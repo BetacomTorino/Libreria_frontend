@@ -1,75 +1,118 @@
-<mat-toolbar color="primary" class="navbar">
-  <a routerLink="/" class="logo">Libreria</a>
-  <a mat-button routerLink="/books" routerLinkActive="attivo">Catalogo</a>
-  <span class="spazio"></span>
+<header class="header-shell">
+  <mat-toolbar class="navbar">
+    <div class="navbar-inner">
+      <!-- Brand principale con icona -->
+      <a routerLink="/" class="logo" aria-label="Libreria - Torna alla home">
+        <span class="logo-icon-wrap" aria-hidden="true">
+          <mat-icon>auto_stories</mat-icon>
+        </span>
+        <span class="logo-text">Libreria</span>
+      </a>
 
-  <a mat-icon-button routerLink="/cart" aria-label="Carrello">
-    <mat-icon [matBadge]="cart.count()"  [matBadgeHidden]="cart.count() === 0"
-           matBadgeSize="small" matBadgeColor="warn">shopping_cart</mat-icon>
-  </a>
+      <!-- Link di navigazione principali -->
+      <nav class="nav-links" aria-label="Navigazione principale">
+        <a mat-button routerLink="/books" routerLinkActive="attivo" class="nav-link">Catalogo</a>
+        @if (auth.isAuthenticated()) {
+          <a
+            mat-button
+            routerLink="/library"
+            routerLinkActive="attivo"
+            class="nav-link desktop-only"
+          >
+            La mia libreria
+          </a>
+        }
+      </nav>
 
-  @if (auth.isAuthenticated()) {
-    <button mat-button [matMenuTriggerFor]="userMenu" class="user-btn">
-      <mat-icon aria-hidden="true">account_circle</mat-icon>
-      <span>{{ auth.currentUser()?.firstName || auth.currentUser()?.username }}</span>
-      <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
-    </button>
+      <!-- Barra di ricerca rapida compatta (visibile su schermi medi e grandi) -->
+      <form class="nav-search" (ngSubmit)="onSearch()" role="search">
+        <mat-icon class="nav-search-icon" aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          name="q"
+          class="nav-search-input"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="Cerca titolo o autore..."
+          aria-label="Cerca nel catalogo"
+        />
+      </form>
 
-    <mat-menu #userMenu="matMenu">
-      @if (auth.currentUser(); as user) {
-        <div class="menu-header">
-          <div class="menu-name">{{ user.firstName }} {{ user.lastName }}</div>
-          <div class="menu-email">{{ user.email }}</div>
-          <div class="menu-role">Ruolo: {{ user.role }}</div>
-          @if (user.status === 'DISABLED') {
-            <div class="menu-warning">Account disabilitato</div>
-          }
-        </div>
-        <mat-divider></mat-divider>
-      }
-       @if (auth.isAdmin()) {
-        <a mat-menu-item routerLink="/admin">
-          <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
-          <span>Area admin</span>
+      <span class="spazio"></span>
+
+      <!-- Azioni destra: carrello e area utente -->
+      <div class="nav-actions">
+        <a mat-icon-button routerLink="/cart" routerLinkActive="attivo-icon" aria-label="Carrello">
+          <mat-icon
+            [matBadge]="cart.count()"
+            [matBadgeHidden]="cart.count() === 0"
+            matBadgeSize="small"
+            matBadgeColor="warn"
+          >
+            shopping_cart
+          </mat-icon>
         </a>
-      }
-      <a mat-menu-item routerLink="/profile">
-        <mat-icon aria-hidden="true">person</mat-icon>
-        <span>Profilo</span>
-      </a>
-      <a mat-menu-item routerLink="/library">
-        <mat-icon aria-hidden="true">local_library</mat-icon>
-        <span>La mia libreria</span>
-      </a>
-      <a mat-menu-item routerLink="/orders">
-        <mat-icon aria-hidden="true">receipt_long</mat-icon>
-        <span>I miei ordini</span>
-      </a>
-      <a mat-menu-item routerLink="/rentals">
-        <mat-icon aria-hidden="true">schedule</mat-icon>
-        <span>I miei noleggi</span>
-      </a>
-      @if (auth.currentUser()?.role === 'AUTHOR') {
-        <a mat-menu-item routerLink="/studio">
-          <mat-icon aria-hidden="true">edit_note</mat-icon>
-          <span>Studio autore</span>
-        </a>
-      }
-      <mat-divider></mat-divider>
-      <button mat-menu-item type="button" (click)="onLogout()">
-        <mat-icon aria-hidden="true">logout</mat-icon>
-        <span>Esci</span>
-      </button>
-    </mat-menu>
-  } @else {
-    <a mat-button routerLink="/login" routerLinkActive="attivo">Accedi</a>
-    <a
-      mat-stroked-button
-      routerLink="/register"
-      routerLinkActive="attivo"
-      class="register-link"
-    >
-      Registrati
-    </a>
-  }
-</mat-toolbar>
+
+        @if (auth.isAuthenticated()) {
+          <button mat-button [matMenuTriggerFor]="userMenu" class="user-btn">
+            <span class="user-avatar" aria-hidden="true">{{ userInitials() }}</span>
+            <span class="user-label">
+              {{ auth.currentUser()?.firstName || auth.currentUser()?.username }}
+            </span>
+            <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+          </button>
+
+          <mat-menu #userMenu="matMenu" xPosition="before">
+            @if (auth.currentUser(); as user) {
+              <div class="menu-header">
+                <div class="menu-name">{{ user.firstName }} {{ user.lastName }}</div>
+                <div class="menu-email">{{ user.email }}</div>
+                <span class="menu-role-badge">{{ user.role }}</span>
+                @if (user.status === 'DISABLED') {
+                  <div class="menu-warning">Account disabilitato</div>
+                }
+              </div>
+              <mat-divider></mat-divider>
+            }
+            @if (auth.isAdmin()) {
+              <a mat-menu-item routerLink="/admin">
+                <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+                <span>Area admin</span>
+              </a>
+            }
+            <a mat-menu-item routerLink="/profile">
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <span>Profilo</span>
+            </a>
+            <a mat-menu-item routerLink="/library">
+              <mat-icon aria-hidden="true">local_library</mat-icon>
+              <span>La mia libreria</span>
+            </a>
+            <a mat-menu-item routerLink="/orders">
+              <mat-icon aria-hidden="true">receipt_long</mat-icon>
+              <span>I miei ordini</span>
+            </a>
+            <a mat-menu-item routerLink="/rentals">
+              <mat-icon aria-hidden="true">schedule</mat-icon>
+              <span>I miei noleggi</span>
+            </a>
+            @if (canOpenStudio()) {
+              <a mat-menu-item routerLink="/studio">
+                <mat-icon aria-hidden="true">edit_note</mat-icon>
+                <span>Studio autore</span>
+              </a>
+            }
+            <mat-divider></mat-divider>
+            <button mat-menu-item type="button" (click)="onLogout()">
+              <mat-icon aria-hidden="true">logout</mat-icon>
+              <span>Esci</span>
+            </button>
+          </mat-menu>
+        } @else {
+          <a mat-button routerLink="/login" routerLinkActive="attivo" class="nav-link">Accedi</a>
+          <a mat-flat-button routerLink="/register" class="register-link">Registrati</a>
+        }
+      </div>
+    </div>
+  </mat-toolbar>
+</header>

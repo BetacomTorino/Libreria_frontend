@@ -1,1 +1,54 @@
 <p>footer works!</p>
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <!-- Colonna brand -->
+      <div class="footer-brand">
+        <a routerLink="/" class="footer-logo">
+          <span class="logo-icon-wrap" aria-hidden="true">
+            <mat-icon>auto_stories</mat-icon>
+          </span>
+          <span>Libreria</span>
+        </a>
+        <p>
+          Acquista o noleggia libri cartacei, ebook e audiolibri in modo semplice e immediato.
+        </p>
+      </div>
+
+      <!-- Colonna navigazione catalogo -->
+      <div class="footer-col">
+        <h3>Esplora</h3>
+        <ul>
+          <li><a routerLink="/books">Catalogo completo</a></li>
+          <li><a routerLink="/books" [queryParams]="{ format: 'PHYSICAL' }">Libri cartacei</a></li>
+          <li><a routerLink="/books" [queryParams]="{ format: 'EBOOK' }">Ebook</a></li>
+          <li><a routerLink="/books" [queryParams]="{ format: 'AUDIOBOOK' }">Audiolibri</a></li>
+          <li><a routerLink="/books" [queryParams]="{ sort: 'NEWEST' }">Ultime uscite</a></li>
+        </ul>
+      </div>
+
+      <!-- Colonna account adattata allo stato di autenticazione -->
+      <div class="footer-col">
+        <h3>Account</h3>
+        <ul>
+          @if (auth.isAuthenticated()) {
+            <li><a routerLink="/profile">Profilo</a></li>
+            <li><a routerLink="/library">La mia libreria</a></li>
+            <li><a routerLink="/rentals">I miei noleggi</a></li>
+            <li><a routerLink="/cart">Carrello</a></li>
+          } @else {
+            <li><a routerLink="/login">Accedi</a></li>
+            <li><a routerLink="/register">Registrati</a></li>
+            <li><a routerLink="/cart">Carrello</a></li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Fascia inferiore con copyright -->
+    <div class="footer-bottom">
+      <span>© {{ currentYear }} Libreria Online. Tutti i diritti riservati.</span>
+      <span class="footer-formats">Cartaceo · Ebook · Audiolibro</span>
+    </div>
+  </div>
+</footer>

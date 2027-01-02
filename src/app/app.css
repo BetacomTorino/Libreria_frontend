@@ -1,0 +1,10 @@
+/* Layout verticale a tutta altezza: spinge il footer sempre in fondo alla pagina */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.contenuto {
+  flex: 1;
+}
