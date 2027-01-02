@@ -1,0 +1,130 @@
+<h1>Utenti</h1>
+
+<div class="filtri">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="cerca">
+    <mat-label>Cerca per nome, username o email</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput #box [value]="search()" (input)="search.set(box.value)" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Ruolo</mat-label>
+    <mat-select [value]="role()" (selectionChange)="role.set($event.value)">
+      <mat-option value="ALL">Tutti</mat-option>
+      <mat-option value="USER">Utenti</mat-option>
+      <mat-option value="AUTHOR">Autori</mat-option>
+      <mat-option value="ADMIN">Admin</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Stato</mat-label>
+    <mat-select [value]="status()" (selectionChange)="status.set($event.value)">
+      <mat-option value="ALL">Tutti</mat-option>
+      <mat-option value="ACTIVE">Attivi</mat-option>
+      <mat-option value="DISABLED">Disabilitati</mat-option>
+      <mat-option value="DELETED">Eliminati</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (error()) {
+  <p class="errore" role="alert">{{ error() }}</p>
+  <button mat-stroked-button (click)="load()">Riprova</button>
+} @else {
+  <div class="tabella">
+    <table mat-table [dataSource]="filtered()">
+      <ng-container matColumnDef="user">
+        <th mat-header-cell *matHeaderCellDef>Utente</th>
+        <td mat-cell *matCellDef="let u">
+          <strong>{{ u.firstName }} {{ u.lastName }}</strong>
+          @if (isMe(u)) {
+            (tu)
+          }
+          <div class="dettaglio">{{ u.username }} · {{ u.email }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>Ruolo</th>
+        <td mat-cell *matCellDef="let u">{{ roleLabel[u.role] }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Stato</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="stato" [attr.data-stato]="u.status">{{ statusLabel[u.status] }}</span>
+          @if (u.status === 'DELETED') {
+            <div class="dettaglio">
+              @if (daysLeft(u); as days) {
+                recuperabile per {{ days }} {{ days === 1 ? 'giorno' : 'giorni' }}
+              } @else {
+                non recuperabile
+              }
+            </div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Registrato il</th>
+        <td mat-cell *matCellDef="let u">{{ u.createdAt | date: 'dd/MM/yyyy' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let u" class="azioni">
+          @if (hasActions(u)) {
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="menu"
+              [disabled]="busyId() === u.id"
+              [attr.aria-label]="'Azioni su ' + u.username"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              @if (u.status === 'DELETED') {
+                <button mat-menu-item (click)="enable(u)">
+                  <mat-icon>restore</mat-icon> Ripristina
+                </button>
+              } @else {
+                @if (u.status === 'ACTIVE') {
+                  <button mat-menu-item (click)="disable(u)">
+                    <mat-icon>block</mat-icon> Disabilita
+                  </button>
+                } @else {
+                  <button mat-menu-item (click)="enable(u)">
+                    <mat-icon>check_circle</mat-icon> Riabilita
+                  </button>
+                }
+                @if (u.role !== 'ADMIN') {
+                  <button mat-menu-item (click)="makeAdmin(u)">
+                    <mat-icon>admin_panel_settings</mat-icon> Rendi admin
+                  </button>
+                }
+                @if (u.role !== 'USER') {
+                  <button mat-menu-item (click)="makeUser(u)">
+                    <mat-icon>person_remove</mat-icon> Togli il ruolo
+                    {{ u.role === 'ADMIN' ? 'admin' : 'autore' }}
+                  </button>
+                }
+                <button mat-menu-item (click)="remove(u)">
+                  <mat-icon>delete</mat-icon> Elimina
+                </button>
+              }
+            </mat-menu>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr *matNoDataRow>
+        <td class="vuoto" [attr.colspan]="columns.length">Nessun utente trovato.</td>
+      </tr>
+    </table>
+  </div>
+}

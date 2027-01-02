@@ -33,6 +33,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/author-requests/author-requests').then((m) => m.AuthorRequests),
       },
+      {
+        path: 'users',
+        loadComponent: () => import('./pages/admin/users/users').then((m) => m.Users),
+      },
     ],
   },
   // Rotte protette da authGuard e caricate in lazy loading per ridurre il bundle iniziale.
