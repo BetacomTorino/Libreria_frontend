@@ -68,6 +68,10 @@ export class AuthService {
         // dopo il costruttore: l'interceptor ha bisogno di AuthService gia' creato
         queueMicrotask(() => this.restoreSession());
       }
+      // l'evento "storage" arriva solo alle altre schede, non a quella che ha scritto il token
+      window.addEventListener('storage', (event) => {
+        if (event.key === ACCESS_TOKEN_KEY) this.syncWithOtherTabs(event.newValue);
+      });
     }
   }
 
@@ -294,6 +298,24 @@ export class AuthService {
         }),
       )
       .subscribe();
+  }
+
+  // Un'altra scheda ha fatto login, logout o refresh: il browser ha una sola sessione,
+  // quindi anche questa scheda deve passare allo stesso utente.
+  private syncWithOtherTabs(token: string | null): void {
+    const previousId = this._currentUser()?.id;
+    if (!token) {
+      if (previousId) window.location.assign('/');
+      return;
+    }
+    this._accessToken.set(token);
+    this.fetchMe().subscribe({
+      next: (user) => {
+        // utente diverso: si riparte dalla home, così spariscono i dati di quello precedente
+        if (user.id !== previousId) window.location.assign('/');
+      },
+      error: () => this.clearSession(),
+    });
   }
 
   // Aggiorna il token sia nel signal reattivo sia in localStorage (se siamo nel browser).
