@@ -1,32 +1,235 @@
-<section class="benvenuto">
-    <h1>La tua libreria online</h1>
-    <p>Compra o noleggia libri cartacei, ebokk e audiolibri</p>
-    <div class="azioni">
-        <a mat-flat-button routerLink="/books">Sfoglia il catalogo</a>
-        @if (auth.isAuthenticated()) {
-            <a mat-stroked-button routerLink="/cart">Vai al carrello</a>
-        } @else {
-            <a mat-stroked-button routerLink="/login">Accedi</a>
-            <a mat-stroked-button routerLink="/register">Registrati</a>
-        }
-    </div>
+<!-- ===================== HERO ===================== -->
+<section class="hero" aria-label="Benvenuto nella libreria">
+  <div class="hero-content">
+    <span class="hero-eyebrow">Catalogo online</span>
+    <h1>La tua libreria, in ogni formato</h1>
+    <p class="hero-subtitle">
+      Scopri, acquista o noleggia libri cartacei, ebook e audiolibri in un unico posto.
+    </p>
 
+    <!-- Ricerca rapida che porta direttamente al catalogo filtrato (/books?q=...) -->
+    <form class="hero-search" (ngSubmit)="onSearch()" role="search">
+      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input
+          matInput
+          type="search"
+          name="q"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="Cerca titolo, autore o ISBN..."
+          aria-label="Cerca nel catalogo"
+        />
+      </mat-form-field>
+      <button mat-flat-button type="submit" class="search-btn">Cerca</button>
+    </form>
+
+    <!-- Azioni principali adattate allo stato di autenticazione -->
+    <div class="hero-actions">
+      <a mat-flat-button routerLink="/books">
+        <mat-icon aria-hidden="true">explore</mat-icon>
+        Sfoglia il catalogo
+      </a>
+      @if (auth.isAuthenticated()) {
+        <a mat-stroked-button routerLink="/library">La mia libreria</a>
+      } @else {
+        <a mat-stroked-button routerLink="/register">Crea account</a>
+        <a mat-button routerLink="/login">Accedi</a>
+      }
+    </div>
+  </div>
+
+  <!-- Composizione visiva a destra con copertine reali delle ultime uscite (nascosta su schermi piccoli) -->
+  <div class="hero-visual" aria-hidden="true">
+    @if (featuredCovers().length > 0) {
+      <div class="cover-showcase">
+        @for (book of featuredCovers(); track book.id; let i = $index) {
+          <img
+            class="showcase-cover"
+            [class]="'showcase-cover pos-' + i"
+            [src]="coverUrl(book)"
+            [alt]="book.title"
+            loading="eager"
+          />
+        }
+      </div>
+    } @else {
+      <div class="visual-fallback">
+        <mat-icon>auto_stories</mat-icon>
+      </div>
+    }
+  </div>
 </section>
 
-<section class="vantaggi">
-    <mat-card appearance="outlined" class="riquadro">
-        <mat-icon class="icona">shopping_bag</mat-icon>
-        <h2>Acquista</h2>
-        <p>acquista il libro:cartaceo o digitale</p>
+<!-- ===================== ESPLORA PER FORMATO ===================== -->
+<section class="sezione" aria-labelledby="titolo-formati">
+  <div class="sezione-header">
+    <div>
+      <h2 id="titolo-formati">Esplora per formato</h2>
+      <p>Filtra subito il catalogo in base a come preferisci leggere o ascoltare.</p>
+    </div>
+  </div>
+
+  <div class="formati-grid">
+    @for (format of formatCards; track format.value) {
+      <a
+        class="formato-link"
+        [routerLink]="['/books']"
+        [queryParams]="{ format: format.value }"
+      >
+        <mat-card appearance="outlined" class="formato-card">
+          <div class="formato-icon-wrap">
+            <mat-icon aria-hidden="true">{{ format.icon }}</mat-icon>
+          </div>
+          <div class="formato-text">
+            <h3>{{ format.title }}</h3>
+            <p>{{ format.description }}</p>
+          </div>
+          <mat-icon class="formato-arrow" aria-hidden="true">arrow_forward</mat-icon>
+        </mat-card>
+      </a>
+    }
+  </div>
+</section>
+
+<!-- ===================== ULTIME USCITE ===================== -->
+<section class="sezione" aria-labelledby="titolo-novita">
+  <div class="sezione-header">
+    <div>
+      <h2 id="titolo-novita">Ultime uscite</h2>
+      <p>I titoli più recenti appena aggiunti al catalogo.</p>
+    </div>
+    <a mat-button routerLink="/books" [queryParams]="{ sort: 'NEWEST' }">
+      Vedi tutti
+      <mat-icon iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
+    </a>
+  </div>
+
+  @if (loadingBooks()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Caricamento ultime uscite" />
+  } @else if (booksError()) {
+    <mat-card appearance="outlined" class="stato-box">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Impossibile caricare le ultime uscite in questo momento.</p>
+      <a mat-stroked-button routerLink="/books">Vai al catalogo</a>
     </mat-card>
-    <mat-card appearance="outlined" class="riquadro">
-        <mat-icon class="icona">event_repeat</mat-icon>
-        <h2>noleggia</h2>
-        <p>ottieni il libro per un numero limitato di giorni</p>
+  } @else if (latestBooks().length === 0) {
+    <mat-card appearance="outlined" class="stato-box">
+      <mat-icon aria-hidden="true">menu_book</mat-icon>
+      <p>Al momento non ci sono nuovi titoli disponibili.</p>
     </mat-card>
-    <mat-card appearance="outlined" class="riquadro">
-        <mat-icon class="icona">headphone</mat-icon>
-        <h2>Ebook e audiolibri</h2>
-        <p>Leggi o ascolta direttamente dal tuo dispositivo</p>
-    </mat-card>
+  } @else {
+    <div class="libri-grid">
+      @for (book of latestBooks(); track book.id) {
+        <article class="libro-card">
+          <!-- Link alla scheda dettaglio attorno alla sola copertina per non annidare link con AuthorLinks -->
+          <a class="libro-cover-link" [routerLink]="['/books', book.id]">
+            @if (coverUrl(book); as url) {
+              <img [src]="url" [alt]="book.title" loading="lazy" />
+            } @else {
+              <div class="libro-cover-fallback" aria-hidden="true">
+                <mat-icon>auto_stories</mat-icon>
+              </div>
+            }
+            <span class="formato-badge">{{ formatLabel[book.format] }}</span>
+          </a>
+
+          <div class="libro-body">
+            <h3 class="libro-title">
+              <a [routerLink]="['/books', book.id]">{{ book.title }}</a>
+            </h3>
+
+            <p class="libro-authors">
+              <app-author-links [authors]="book.authors" />
+            </p>
+
+            <div class="libro-meta">
+              <div class="prezzi">
+                <span class="prezzo-acquisto">{{ book.purchasePrice | currency: 'EUR' }}</span>
+                <span class="prezzo-noleggio">
+                  Noleggio {{ book.rentalPrice | currency: 'EUR' }}
+                </span>
+              </div>
+              <a
+                mat-stroked-button
+                class="dettaglio-btn"
+                [routerLink]="['/books', book.id]"
+              >
+                Dettagli
+              </a>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<!-- ===================== CATEGORIE ===================== -->
+@if (categories().length > 0) {
+  <section class="sezione" aria-labelledby="titolo-categorie">
+    <div class="sezione-header">
+      <div>
+        <h2 id="titolo-categorie">Esplora per categoria</h2>
+        <p>Scegli il tuo argomento preferito per scoprire nuove letture.</p>
+      </div>
+    </div>
+
+    <div class="categorie-list">
+      @for (cat of categories(); track cat.id) {
+        <a
+          class="categoria-chip"
+          [routerLink]="['/books']"
+          [queryParams]="{ categoryId: cat.id }"
+        >
+          {{ cat.name }}
+        </a>
+      }
+    </div>
+  </section>
+}
+
+<!-- ===================== COME FUNZIONA ===================== -->
+<section class="sezione" aria-labelledby="titolo-vantaggi">
+  <div class="sezione-header">
+    <div>
+      <h2 id="titolo-vantaggi">Come funziona</h2>
+      <p>Semplice, flessibile e pensato per ogni tipo di lettore.</p>
+    </div>
+  </div>
+
+  <div class="vantaggi-grid">
+    @for (item of highlights; track item.title) {
+      <mat-card appearance="outlined" class="vantaggio-card">
+        <div class="vantaggio-icon-wrap">
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+        </div>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.description }}</p>
+      </mat-card>
+    }
+  </div>
+</section>
+
+<!-- ===================== BANNER CTA FINALE ===================== -->
+<section class="cta-banner" aria-label="Inizia ora">
+  @if (auth.isAuthenticated()) {
+    <div>
+      <h2>Continua la tua lettura</h2>
+      <p>Ritrova subito i tuoi acquisti, i noleggi attivi e i contenuti digitali.</p>
+    </div>
+    <div class="cta-actions">
+      <a mat-flat-button routerLink="/library">La mia libreria</a>
+      <a mat-stroked-button routerLink="/rentals">I miei noleggi</a>
+    </div>
+  } @else {
+    <div>
+      <h2>Pronto a iniziare?</h2>
+      <p>Registrati gratuitamente per acquistare, noleggiare e scrivere recensioni.</p>
+    </div>
+    <div class="cta-actions">
+      <a mat-flat-button routerLink="/register">Registrati ora</a>
+      <a mat-stroked-button routerLink="/login">Accedi</a>
+    </div>
+  }
 </section>
