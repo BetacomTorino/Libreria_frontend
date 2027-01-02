@@ -1,0 +1,296 @@
+/* Layout principale coerente con la pagina "I miei noleggi" */
+.orders {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+
+.orders-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.orders-head h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.orders-head .sub {
+  margin: 4px 0 0;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.center {
+  display: grid;
+  place-items: center;
+  padding: 60px 0;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 8px;
+}
+
+.banner.err {
+  color: #8a1f12;
+  background: #fbe6e2;
+}
+
+.banner .mat-mdc-button {
+  margin-left: auto;
+}
+
+.empty {
+  text-align: center;
+  padding: 44px 24px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.empty.compact {
+  padding: 28px 20px;
+}
+
+.empty mat-icon {
+  font-size: 46px;
+  width: 46px;
+  height: 46px;
+  color: rgba(0, 0, 0, 0.35);
+}
+
+.empty h2 {
+  margin: 8px 0 0;
+  font-size: 22px;
+}
+
+.empty p {
+  margin: 0 0 12px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+/* Barra filtri rapidi */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 999px;
+  background: #ffffff;
+  color: rgba(0, 0, 0, 0.78);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.filter-btn:hover {
+  background: rgba(0, 92, 187, 0.06);
+}
+
+.filter-btn.active {
+  background: #e7eef9;
+  border-color: #2a5599;
+  color: #1c3f73;
+  font-weight: 600;
+}
+
+.filter-btn .count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+/* Lista e card ordine */
+.list {
+  display: grid;
+  gap: 14px;
+}
+
+.order-card {
+  padding: 18px;
+  border-left: 4px solid transparent;
+}
+
+.order-card.cancelled {
+  border-left-color: #b7adaa;
+  background: #faf8f7;
+}
+
+.order-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.order-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.order-title h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.order-date {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.58);
+}
+
+.order-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.order-total {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Badge di stato */
+.status-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.08);
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.status-chip[data-status='PAID'] {
+  background: #e7eef9;
+  color: #2a5599;
+}
+
+.status-chip[data-status='SHIPPED'] {
+  background: #fdf3dc;
+  color: #9a6200;
+}
+
+.status-chip[data-status='DELIVERED'],
+.status-chip[data-status='PICKED_UP'],
+.status-chip[data-status='COMPLETED'] {
+  background: #e3f1e6;
+  color: #1f6b35;
+}
+
+.status-chip[data-status='CANCELLED'] {
+  background: #f1eceb;
+  color: #7a6a66;
+}
+
+/* Metadati sintetici dell'ordine */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 14px 0 0;
+}
+
+.meta div {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta .meta-wide {
+  flex: 1 1 260px;
+}
+
+.meta dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.meta dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Sezione articoli espandibile */
+.items {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.item-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.item-title {
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+}
+
+.item-title:hover {
+  text-decoration: underline;
+}
+
+.item-meta {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.item-subtotal {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .order-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .order-summary {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

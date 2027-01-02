@@ -67,6 +67,11 @@ export const routes: Routes = [
     canActivate: [roleGuard('AUTHOR', 'ADMIN')],
   },
   {
+    path: 'orders',
+    loadComponent: () => import('./pages/my-orders/my-orders').then((m) => m.MyOrders),
+    canActivate: [authGuard],
+  },
+  {
     path: 'rentals',
     loadComponent: () => import('./pages/my-rentals/my-rentals').then((m) => m.MyRentals),
     canActivate: [authGuard],
