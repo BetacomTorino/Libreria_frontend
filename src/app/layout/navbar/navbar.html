@@ -55,11 +55,15 @@
 
         @if (auth.isAuthenticated()) {
           <button mat-button [matMenuTriggerFor]="userMenu" class="user-btn">
-            <span class="user-avatar" aria-hidden="true">{{ userInitials() }}</span>
-            <span class="user-label">
-              {{ auth.currentUser()?.firstName || auth.currentUser()?.username }}
+            <!-- Wrapper interno necessario perché mat-button inserisce il contenuto in .mdc-button__label -->
+            <span class="user-btn-content">
+              <span class="user-avatar" aria-hidden="true">{{ userInitials() }}</span>
+              <span class="user-label">
+                {{ auth.currentUser()?.firstName || auth.currentUser()?.username }}
+              </span>
             </span>
-            <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+            <!-- iconPositionEnd impedisce a Angular Material di spostare l'icona a sinistra -->
+            <mat-icon iconPositionEnd aria-hidden="true">arrow_drop_down</mat-icon>
           </button>
 
           <mat-menu #userMenu="matMenu" xPosition="before">

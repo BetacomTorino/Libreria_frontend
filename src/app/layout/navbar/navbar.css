@@ -145,12 +145,17 @@
 
 /* Pulsante utente con avatar a iniziali */
 .user-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  min-height: 40px;
   border-radius: 999px;
   padding-left: 6px;
   padding-right: 8px;
+}
+
+/* Mantiene avatar e nome affiancati dentro lo slot .mdc-button__label */
+.user-btn-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .user-avatar {
@@ -161,7 +166,8 @@
   color: var(--mat-sys-on-primary, #ffffff);
   font-size: 0.78rem;
   font-weight: 700;
-  display: grid;
+  /* inline-grid evita che l'avatar si comporti come blocco andando a capo */
+  display: inline-grid;
   place-items: center;
   flex-shrink: 0;
 }
