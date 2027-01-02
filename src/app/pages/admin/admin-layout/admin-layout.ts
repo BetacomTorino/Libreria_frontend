@@ -16,5 +16,6 @@ export class AdminLayout {
     { path: 'approvals', label: 'Libri da approvare', icon: 'fact_check' },
     { path: 'author-requests', label: 'Richieste autore', icon: 'how_to_reg' },
     { path: 'users', label: 'Utenti', icon: 'group' },
+    { path: 'orders', label: 'Ordini', icon: 'receipt_long' },
   ];
 }

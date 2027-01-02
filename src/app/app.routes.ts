@@ -37,6 +37,10 @@ export const routes: Routes = [
         path: 'users',
         loadComponent: () => import('./pages/admin/users/users').then((m) => m.Users),
       },
+      {
+        path: 'orders',
+        loadComponent: () => import('./pages/admin/orders/orders').then((m) => m.Orders),
+      },
     ],
   },
   // Rotte protette da authGuard e caricate in lazy loading per ridurre il bundle iniziale.

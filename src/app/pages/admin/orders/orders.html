@@ -1,0 +1,102 @@
+<h1>Ordini</h1>
+
+<div class="filtri">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="cerca">
+    <mat-label>Cerca per username o numero (#12)</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput #box [value]="search()" (input)="search.set(box.value)" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Stato</mat-label>
+    <mat-select [value]="filter()" (selectionChange)="filter.set($event.value)">
+      @for (f of filters; track f.value) {
+        <mat-option [value]="f.value">{{ f.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (error()) {
+  <p class="errore" role="alert">{{ error() }}</p>
+  <button mat-stroked-button (click)="load()">Riprova</button>
+} @else {
+  @for (order of filtered(); track order.id) {
+    <mat-card appearance="outlined" class="ordine">
+      <div class="testata">
+        <div>
+          <h2>#{{ order.id }} · {{ order.username }}</h2>
+          <span class="dettaglio">{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <span class="stato" [attr.data-stato]="order.status">{{ statusLabel[order.status] }}</span>
+      </div>
+
+      <ul class="libri">
+        @for (item of order.items; track item.id) {
+          <li>
+            <span>
+              {{ item.bookTitle }}
+              <span class="dettaglio">
+                {{ formatLabel[item.bookFormat] }} ·
+                {{ item.type === 'RENTAL' ? 'Noleggio' : 'Acquisto' }}
+                @if (item.quantity > 1) {
+                  · {{ item.quantity }} copie
+                }
+              </span>
+            </span>
+            <span>{{ item.subtotal | currency: 'EUR' }}</span>
+          </li>
+        }
+        <li class="totale">
+          <span>Totale</span>
+          <span>{{ order.totalAmount | currency: 'EUR' }}</span>
+        </li>
+      </ul>
+
+      <p class="consegna">
+        @switch (order.deliveryMethod) {
+          @case ('SHIPPING') {
+            Spedizione a {{ order.shippingStreet }}, {{ order.shippingZipCode }}
+            {{ order.shippingCity }} ({{ order.shippingProvince }})
+          }
+          @case ('STORE_PICKUP') {
+            Ritiro in negozio
+          }
+          @default {
+            Nessuna spedizione: solo libri digitali o noleggi
+          }
+        }
+        @if (order.shippedAt) {
+          <br />Spedito il {{ order.shippedAt | date: 'dd/MM/yyyy' }}
+        }
+        @if (order.deliveredAt) {
+          <br />Consegnato il {{ order.deliveredAt | date: 'dd/MM/yyyy' }}
+        }
+        @if (order.pickedUpAt) {
+          <br />Ritirato il {{ order.pickedUpAt | date: 'dd/MM/yyyy' }}
+        }
+      </p>
+
+      @if (nextStep(order); as step) {
+        <div class="azioni">
+          <button
+            mat-flat-button
+            [disabled]="busyId() === order.id"
+            (click)="changeStatus(order, step.status)"
+          >
+            <mat-icon>{{ step.icon }}</mat-icon> {{ step.label }}
+          </button>
+          @if (order.status === 'PAID') {
+            <button mat-stroked-button [disabled]="busyId() === order.id" (click)="cancel(order)">
+              <mat-icon>close</mat-icon> Annulla l'ordine
+            </button>
+          }
+        </div>
+      }
+    </mat-card>
+  } @empty {
+    <p class="vuoto">Nessun ordine trovato.</p>
+  }
+}
